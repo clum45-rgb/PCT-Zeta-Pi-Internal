@@ -1,0 +1,40 @@
+import type { Event } from '../types';
+import { addDaysFromToday, startOfToday } from './dates';
+import { supabase } from './supabase';
+
+const EVENT_COLUMNS =
+  'id, title, description, event_date, start_time, dress_code, location, created_at';
+
+function toEvent(row: Record<string, unknown>): Event {
+  return {
+    id: String(row.id),
+    title: String(row.title),
+    description: (row.description as string | null) ?? null,
+    event_date: String(row.event_date),
+    start_time: (row.start_time as string | null) ?? null,
+    dress_code: (row.dress_code as string | null) ?? null,
+    location: (row.location as string | null) ?? null,
+    is_mandatory: Boolean(row.is_mandatory),
+    created_by: (row.created_by as string | null) ?? null,
+    created_at: String(row.created_at ?? ''),
+  };
+}
+
+export async function fetchUpcomingEvents(days = 7): Promise<{
+  data: Event[];
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(EVENT_COLUMNS)
+    .gte('event_date', startOfToday())
+    .lte('event_date', addDaysFromToday(days))
+    .order('event_date', { ascending: true })
+    .order('start_time', { ascending: true });
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  return { data: (data ?? []).map((row) => toEvent(row)), error: null };
+}

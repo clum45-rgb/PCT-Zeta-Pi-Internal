@@ -3,13 +3,6 @@ import { Stack, useRouter, useSegments } from 'expo-router';
 import { AuthProvider, useAuth } from '../lib/auth-context';
 import { colors } from '../lib/theme';
 
-const screenOptions = {
-  headerStyle: { backgroundColor: colors.primary },
-  headerTintColor: colors.text,
-  headerTitleStyle: { color: colors.text },
-  contentStyle: { backgroundColor: colors.primary },
-};
-
 function RootStack() {
   const { session, ready } = useAuth();
   const segments = useSegments();
@@ -29,7 +22,12 @@ function RootStack() {
   }, [session, ready, onLogin, router]);
 
   return (
-    <Stack screenOptions={screenOptions}>
+    <Stack
+      screenOptions={{
+        headerTintColor: colors.purple,
+        headerTitleStyle: { color: colors.text },
+      }}
+    >
       <Stack.Screen
         name="login"
         options={{
@@ -38,8 +36,9 @@ function RootStack() {
           gestureEnabled: false,
         }}
       />
-      <Stack.Screen name="index" options={{ title: 'Events' }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ title: 'QR Check-In' }} />
+      <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
     </Stack>
   );
 }

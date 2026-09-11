@@ -1,15 +1,7 @@
 import { useState } from 'react';
-import {
-  Image,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
-import { colors } from '../lib/theme';
 import { ensureUserProfile } from '../lib/users';
 
 export default function LoginScreen() {
@@ -66,11 +58,7 @@ export default function LoginScreen() {
 
   return (
     <View style={styles.container}>
-      <Image
-        source={require('../assets/images/pct-logo.png')}
-        style={styles.logo}
-      />
-      <Text style={styles.title}>PCT Zeta Pi Chapter</Text>
+      <Text style={styles.title}>PCT Chapter App</Text>
       <Text style={styles.subtitle}>
         Sign in with your @{ALLOWED_EMAIL_DOMAIN} email.
       </Text>
@@ -80,7 +68,6 @@ export default function LoginScreen() {
         keyboardType="email-address"
         onChangeText={setEmail}
         placeholder={`netid@${ALLOWED_EMAIL_DOMAIN}`}
-        placeholderTextColor={colors.secondary}
         style={styles.input}
         value={email}
       />
@@ -88,7 +75,6 @@ export default function LoginScreen() {
         autoCapitalize="none"
         onChangeText={setPassword}
         placeholder="Password"
-        placeholderTextColor={colors.secondary}
         secureTextEntry
         style={styles.input}
         value={password}
@@ -116,48 +102,36 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.primary,
     flex: 1,
     gap: 12,
     justifyContent: 'center',
     padding: 24,
   },
-  logo: {
-    alignSelf: 'center',
-    height: 120,
-    marginBottom: 8,
-    width: 120,
-  },
   title: {
-    color: colors.text,
     fontSize: 24,
     fontWeight: '600',
-    textAlign: 'center',
   },
   subtitle: {
-    color: colors.text,
     marginBottom: 8,
-    textAlign: 'center',
   },
   input: {
-    borderColor: colors.secondary,
+    borderColor: '#ccc',
     borderRadius: 8,
     borderWidth: 1,
-    color: colors.text,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   status: {
-    color: colors.secondary,
+    color: '#9b1c1c',
   },
   button: {
     alignItems: 'center',
-    backgroundColor: colors.secondary,
+    backgroundColor: '#1d4ed8',
     borderRadius: 8,
     paddingVertical: 12,
   },
   buttonText: {
-    color: colors.primary,
+    color: '#fff',
     fontWeight: '600',
   },
   secondaryButton: {
@@ -165,6 +139,6 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   secondaryButtonText: {
-    color: colors.secondary,
+    color: '#1d4ed8',
   },
 });

@@ -15,9 +15,9 @@ Expo (SDK 57) is initialized with Expo Router, the Supabase JS client, `expo-cam
 ## Project structure
 
 ```
-/app                # Expo Router screens/navigation
+/app                # Expo Router screens/navigation (tabs: Home, Events)
 /components         # Shared UI components
-/lib                # Supabase client, API helpers, shared utils
+/lib                # Supabase client, API helpers, hooks, shared utils
 /supabase
   /migrations       # Versioned SQL schema changes
 /types              # Shared TypeScript types
