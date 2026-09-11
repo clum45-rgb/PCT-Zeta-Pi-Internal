@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/supabase';
 import type { CheckInPayload } from '../types';
 
@@ -17,9 +18,14 @@ function parseCheckInPayload(raw: string): CheckInPayload | null {
 }
 
 export default function QrCheckIn() {
+  const { session, ready } = useAuth();
   const [permission, requestPermission] = useCameraPermissions();
   const [status, setStatus] = useState<string | null>(null);
   const [scanning, setScanning] = useState(true);
+
+  if (!ready || !session) {
+    return null;
+  }
 
   async function handleScan(data: string) {
     if (!scanning) {

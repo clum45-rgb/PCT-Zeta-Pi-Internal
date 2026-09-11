@@ -73,7 +73,7 @@ Row Level Security should be enabled on all three tables before production use:
 
 ## Auth
 
-Supabase Auth, restricted to a specific email domain (e.g. `@uw.edu`). Domain restriction will be configured/enforced when auth is implemented (placeholder: `/lib` auth helper + Supabase Auth settings).
+The app opens on `/login`. Events and QR check-in are blocked until Supabase Auth has a session. Sign-in and sign-up require a `@uw.edu` email (`lib/auth.ts`). Also restrict that domain in the Supabase Auth dashboard when you can.
 
 ## Branching / PR conventions
 

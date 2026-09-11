@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, Text, View } from 'react-native';
 import { Link } from 'expo-router';
+import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/supabase';
 import type { Event } from '../types';
 
@@ -15,6 +16,7 @@ function sevenDaysFromToday(): string {
 }
 
 export default function EventsDashboard() {
+  const { session, ready } = useAuth();
   const [events, setEvents] = useState<Event[]>([]);
   const [error, setError] = useState<string | null>(null);
 
@@ -37,8 +39,14 @@ export default function EventsDashboard() {
       setEvents((data ?? []) as Event[]);
     }
 
-    loadUpcoming();
-  }, []);
+    if (session) {
+      loadUpcoming();
+    }
+  }, [session]);
+
+  if (!ready || !session) {
+    return null;
+  }
 
   return (
     <View>
@@ -47,6 +55,9 @@ export default function EventsDashboard() {
           <Text>QR Check-In</Text>
         </Pressable>
       </Link>
+      <Pressable onPress={() => supabase.auth.signOut()}>
+        <Text>Sign out</Text>
+      </Pressable>
       {error ? <Text>{error}</Text> : null}
       <FlatList
         data={events}

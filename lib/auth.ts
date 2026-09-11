@@ -6,5 +6,3 @@ export const ALLOWED_EMAIL_DOMAIN = 'uw.edu';
 export function isAllowedEmail(email: string): boolean {
   return email.toLowerCase().endsWith(`@${ALLOWED_EMAIL_DOMAIN}`);
 }
-
-// TODO: call isAllowedEmail on sign-up / sign-in before creating a session.
