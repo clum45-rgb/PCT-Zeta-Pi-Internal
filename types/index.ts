@@ -1,0 +1,35 @@
+export type UserRole = 'member' | 'leadership' | 'exec';
+
+export type User = {
+  id: string;
+  email: string;
+  name: string;
+  role: UserRole;
+  committee: string | null;
+  created_at: string;
+};
+
+export type Event = {
+  id: string;
+  title: string;
+  description: string | null;
+  event_date: string;
+  start_time: string | null;
+  dress_code: string | null;
+  location: string | null;
+  is_mandatory: boolean;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type Attendance = {
+  id: string;
+  event_id: string;
+  user_id: string;
+  checked_in_at: string;
+};
+
+export type CheckInPayload = {
+  eventId: string;
+  expiresAt: number;
+};
