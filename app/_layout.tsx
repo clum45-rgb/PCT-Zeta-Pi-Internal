@@ -1,6 +1,14 @@
 import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { AuthProvider, useAuth } from '../lib/auth-context';
+import { colors } from '../lib/theme';
+
+const screenOptions = {
+  headerStyle: { backgroundColor: colors.primary },
+  headerTintColor: colors.text,
+  headerTitleStyle: { color: colors.text },
+  contentStyle: { backgroundColor: colors.primary },
+};
 
 function RootStack() {
   const { session, ready } = useAuth();
@@ -21,7 +29,7 @@ function RootStack() {
   }, [session, ready, onLogin, router]);
 
   return (
-    <Stack>
+    <Stack screenOptions={screenOptions}>
       <Stack.Screen
         name="login"
         options={{

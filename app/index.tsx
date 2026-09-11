@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { FlatList, Pressable, Text, View } from 'react-native';
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '../lib/auth-context';
 import { supabase } from '../lib/supabase';
+import { colors } from '../lib/theme';
 import type { Event } from '../types';
 
 function startOfToday(): string {
@@ -49,29 +50,60 @@ export default function EventsDashboard() {
   }
 
   return (
-    <View>
+    <View style={styles.container}>
       <Link href="/check-in" asChild>
         <Pressable>
-          <Text>QR Check-In</Text>
+          <Text style={styles.link}>QR Check-In</Text>
         </Pressable>
       </Link>
       <Pressable onPress={() => supabase.auth.signOut()}>
-        <Text>Sign out</Text>
+        <Text style={styles.link}>Sign out</Text>
       </Pressable>
-      {error ? <Text>{error}</Text> : null}
+      {error ? <Text style={styles.status}>{error}</Text> : null}
       <FlatList
         data={events}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View>
-            <Text>{item.title}</Text>
-            <Text>{item.event_date}</Text>
-            <Text>{item.dress_code}</Text>
-            <Text>{item.location}</Text>
+          <View style={styles.event}>
+            <Text style={styles.title}>{item.title}</Text>
+            <Text style={styles.body}>{item.event_date}</Text>
+            <Text style={styles.body}>{item.dress_code}</Text>
+            <Text style={styles.body}>{item.location}</Text>
           </View>
         )}
-        ListEmptyComponent={<Text>No upcoming events in the next 7 days.</Text>}
+        ListEmptyComponent={
+          <Text style={styles.body}>
+            No upcoming events in the next 7 days.
+          </Text>
+        }
       />
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: colors.primary,
+    flex: 1,
+    padding: 16,
+  },
+  link: {
+    color: colors.secondary,
+    marginBottom: 8,
+  },
+  status: {
+    color: colors.secondary,
+    marginBottom: 8,
+  },
+  event: {
+    marginBottom: 16,
+  },
+  title: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '600',
+  },
+  body: {
+    color: colors.text,
+  },
+});
