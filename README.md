@@ -75,6 +75,8 @@ Row Level Security should be enabled on all three tables before production use:
 
 The app opens on `/login`. Events and QR check-in are blocked until Supabase Auth has a session. Sign-in and sign-up require a `@uw.edu` email (`lib/auth.ts`). Also restrict that domain in the Supabase Auth dashboard when you can.
 
+A row in `public.users` is created on first Auth sign-up (`users.id` = Auth user id). Apply `supabase/migrations/0004_link_users_to_auth.sql` in the SQL Editor so the trigger and foreign key exist. Existing Auth users get a profile on next successful sign-in via `ensureUserProfile`.
+
 ## Branching / PR conventions
 
 - `main` is protected

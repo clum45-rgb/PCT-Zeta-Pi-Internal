@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
+import { ensureUserProfile } from '../lib/users';
 
 export default function LoginScreen() {
   const [email, setEmail] = useState('');
@@ -33,12 +34,22 @@ export default function LoginScreen() {
           })
         : await supabase.auth.signUp({ email: trimmedEmail, password });
 
-    setBusy(false);
-
     if (error) {
+      setBusy(false);
       setStatus(error.message);
       return;
     }
+
+    if (data.session && data.user) {
+      const profileError = await ensureUserProfile(data.user);
+      if (profileError) {
+        setBusy(false);
+        setStatus(profileError);
+        return;
+      }
+    }
+
+    setBusy(false);
 
     if (mode === 'signup' && !data.session) {
       setStatus('Account created. Confirm your email, then sign in.');
