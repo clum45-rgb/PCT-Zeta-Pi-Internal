@@ -12,84 +12,70 @@ import { formatRole, useProfile } from '../../lib/use-profile';
 
 export default function ProfileScreen() {
   const { session, ready } = useAuth();
-  const { user, initials } = useProfile();
+  const { user, initials, fullName, avatarUrl } = useProfile();
   const router = useRouter();
 
   if (!ready || !session) {
     return null;
   }
 
-  const name = user?.name ?? 'Member';
   const email = user?.email ?? session.user.email ?? '';
   const role = user ? formatRole(user.role) : 'Active';
   const committee = user?.committee?.trim() || '—';
+  const phone = user?.phone?.trim() || null;
 
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
       <ScrollView contentContainerStyle={styles.content}>
-        <ProfileHeader email={email} initials={initials} name={name} />
+        <ProfileHeader
+          email={email}
+          imageUri={avatarUrl}
+          initials={initials}
+          name={fullName}
+          phone={phone}
+        />
         <ProfileStatStrip committee={committee} role={role} />
         <SettingsGroup
           rows={[
             {
               icon: 'user',
               label: 'Edit profile',
-              onPress: () =>
-                router.push({
-                  pathname: '/account/[slug]',
-                  params: { slug: 'edit-profile' },
-                }),
+              onPress: () => router.push('/profile/edit'),
             },
             {
               icon: 'bell',
               label: 'Notifications',
-              onPress: () =>
-                router.push({
-                  pathname: '/account/[slug]',
-                  params: { slug: 'notifications' },
-                }),
+              onPress: () => router.push('/account/notifications'),
             },
             {
               icon: 'lock',
               label: 'Privacy',
-              onPress: () =>
-                router.push({
-                  pathname: '/account/[slug]',
-                  params: { slug: 'privacy' },
-                }),
+              onPress: () => router.push('/account/privacy'),
             },
           ]}
-          title="ACCOUNT"
+          title="Account"
         />
         <SettingsGroup
           rows={[
             {
               icon: 'help-circle',
               label: 'Help & feedback',
-              onPress: () =>
-                router.push({
-                  pathname: '/support/[slug]',
-                  params: { slug: 'help' },
-                }),
+              onPress: () => router.push('/support/help'),
             },
             {
               icon: 'file-text',
               label: 'Chapter handbook',
-              onPress: () =>
-                router.push({
-                  pathname: '/support/[slug]',
-                  params: { slug: 'handbook' },
-                }),
+              onPress: () => router.push('/support/handbook'),
             },
           ]}
-          title="SUPPORT"
+          title="Support"
         />
         <Pressable
           onPress={() => supabase.auth.signOut()}
           style={styles.signOut}
         >
-          <Feather color={colors.destructive} name="log-out" size={18} />
+          <Feather color={colors.destructiveText} name="log-out" size={16} />
           <Text style={styles.signOutText}>Sign out</Text>
         </Pressable>
       </ScrollView>
@@ -99,7 +85,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfacePage,
     flex: 1,
   },
   content: {
@@ -107,20 +93,20 @@ const styles = StyleSheet.create({
   },
   signOut: {
     alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.chipBorder,
-    borderRadius: 14,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceCard,
+    borderColor: colors.borderDefault,
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     gap: 8,
     justifyContent: 'center',
-    marginHorizontal: 20,
-    marginTop: 28,
+    marginHorizontal: 16,
+    marginTop: 20,
     paddingVertical: 14,
   },
   signOutText: {
-    color: colors.destructive,
-    fontSize: 16,
-    fontWeight: '600',
+    color: colors.destructiveText,
+    fontSize: 15,
+    fontWeight: '500',
   },
 });

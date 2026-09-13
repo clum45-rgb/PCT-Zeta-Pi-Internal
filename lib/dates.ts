@@ -82,18 +82,21 @@ export function timeOfDayGreeting(): string {
   return 'Good evening';
 }
 
-export function firstNameFrom(name: string): string {
-  const [first] = name.trim().split(/\s+/);
-  return first || 'Member';
+export function displayName(firstName: string, lastName: string): string {
+  return `${firstName} ${lastName}`.trim() || 'Member';
 }
 
-export function initialsFrom(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return 'M';
+export function initialsFromNames(firstName: string, lastName: string): string {
+  const first = firstName.trim();
+  const last = lastName.trim();
+  if (first && last) {
+    return `${first[0]}${last[0]}`.toUpperCase();
   }
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
+  if (first) {
+    return first.slice(0, 2).toUpperCase();
   }
-  return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  if (last) {
+    return last.slice(0, 2).toUpperCase();
+  }
+  return 'M';
 }

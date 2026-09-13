@@ -13,7 +13,7 @@ import { useUpcomingEvents } from '../../lib/use-upcoming-events';
 
 export default function DashboardScreen() {
   const { session, ready } = useAuth();
-  const { firstName, initials } = useProfile();
+  const { firstName, initials, avatarUrl } = useProfile();
   const { nextEvent, weekEvents, error, loading } = useUpcomingEvents();
   const router = useRouter();
 
@@ -33,7 +33,7 @@ export default function DashboardScreen() {
               accessibilityRole="button"
               accessibilityLabel="Open profile"
             >
-              <Avatar initials={initials} />
+              <Avatar imageUri={avatarUrl} initials={initials} />
             </Pressable>
           }
           title={`${timeOfDayGreeting()}, ${firstName}`}

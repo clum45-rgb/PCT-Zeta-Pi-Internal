@@ -3,9 +3,12 @@ export type UserRole = 'active' | 'leadership' | 'exec';
 export type User = {
   id: string;
   email: string;
-  name: string;
+  first_name: string;
+  last_name: string;
   role: UserRole;
   committee: string | null;
+  phone: string | null;
+  avatar_url: string | null;
   created_at: string;
 };
 

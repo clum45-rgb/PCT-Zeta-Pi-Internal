@@ -46,7 +46,13 @@
         }
       ],
       "expo-image",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow PCT Chapter App to update your profile photo."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

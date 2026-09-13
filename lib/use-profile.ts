@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
 import type { User, UserRole } from '../types';
-import { firstNameFrom, initialsFrom } from './dates';
+import { displayName, initialsFromNames } from './dates';
 import { supabase } from './supabase';
 import { useAuth } from './auth-context';
 
@@ -18,6 +19,18 @@ export function formatRole(role: UserRole): string {
   return ROLE_LABELS[role];
 }
 
+function splitLegacyName(name: string | null | undefined, email: string) {
+  const fallback = email.split('@')[0] || 'Member';
+  if (!name?.trim()) {
+    return { first_name: fallback, last_name: '' };
+  }
+  const parts = name.trim().split(/\s+/);
+  return {
+    first_name: parts[0] || fallback,
+    last_name: parts.slice(1).join(' '),
+  };
+}
+
 export function useProfile() {
   const { session } = useAuth();
   const emailFallback = session?.user.email ?? '';
@@ -26,65 +39,98 @@ export function useProfile() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const userId = session?.user.id;
+  useFocusEffect(
+    useCallback(() => {
+      const userId = session?.user.id;
 
-    if (!userId) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
-
-    const profileId = userId;
-    let cancelled = false;
-
-    async function load() {
-      setLoading(true);
-      const { data } = await supabase
-        .from('users')
-        .select('id, email, name, role, committee, created_at')
-        .eq('id', profileId)
-        .maybeSingle();
-
-      if (cancelled) {
+      if (!userId) {
+        setUser(null);
+        setLoading(false);
         return;
       }
 
-      if (data && isUserRole(data.role)) {
-        setUser({
-          id: data.id,
-          email: data.email,
-          name: data.name,
-          role: data.role,
-          committee: data.committee,
-          created_at: data.created_at,
-        });
-      } else {
-        setUser({
-          id: profileId,
-          email: emailFallback,
-          name: nameFallback,
-          role: 'active',
-          committee: null,
-          created_at: '',
-        });
+      const profileId = userId;
+      let cancelled = false;
+
+      async function load() {
+        setLoading(true);
+        const query = supabase
+          .from('users')
+          .select(
+            'id, email, first_name, last_name, name, role, committee, phone, avatar_url, created_at'
+          )
+          .eq('id', profileId)
+          .maybeSingle();
+
+        let { data } = await query;
+
+        if (!data) {
+          const fallback = await supabase
+            .from('users')
+            .select('id, email, name, role, committee, phone, created_at')
+            .eq('id', profileId)
+            .maybeSingle();
+          data = fallback.data
+            ? {
+                ...fallback.data,
+                first_name: null,
+                last_name: null,
+                avatar_url: null,
+              }
+            : null;
+        }
+
+        if (cancelled) {
+          return;
+        }
+
+        if (data && isUserRole(data.role)) {
+          const legacy = splitLegacyName(data.name, data.email ?? emailFallback);
+          setUser({
+            id: data.id,
+            email: data.email,
+            first_name: data.first_name || legacy.first_name,
+            last_name: data.last_name ?? legacy.last_name,
+            role: data.role,
+            committee: data.committee,
+            phone: data.phone ?? null,
+            avatar_url: data.avatar_url ?? null,
+            created_at: data.created_at,
+          });
+        } else {
+          setUser({
+            id: profileId,
+            email: emailFallback,
+            first_name: nameFallback,
+            last_name: '',
+            role: 'active',
+            committee: null,
+            phone: null,
+            avatar_url: null,
+            created_at: '',
+          });
+        }
+
+        setLoading(false);
       }
 
-      setLoading(false);
-    }
+      load();
+      return () => {
+        cancelled = true;
+      };
+    }, [session?.user.id, emailFallback, nameFallback])
+  );
 
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [session?.user.id, emailFallback, nameFallback]);
-
-  const displayName = user?.name || nameFallback;
+  const firstName = user?.first_name || nameFallback;
+  const lastName = user?.last_name ?? '';
 
   return {
     user,
     loading,
-    firstName: firstNameFrom(displayName),
-    initials: initialsFrom(displayName),
+    firstName,
+    lastName,
+    fullName: displayName(firstName, lastName),
+    initials: initialsFromNames(firstName, lastName),
+    avatarUrl: user?.avatar_url ?? null,
   };
 }
