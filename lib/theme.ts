@@ -9,6 +9,7 @@ export const colors = {
   chipBg: '#EEF0F4',
   chipBorder: '#D1D5DB',
   white: '#FFFFFF',
+  destructive: '#A3332F',
 };
 
 export const radii = {

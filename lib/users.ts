@@ -13,7 +13,7 @@ export async function ensureUserProfile(
       id: user.id,
       email: user.email,
       name: user.email.split('@')[0],
-      role: 'member',
+      role: 'active',
     },
     { onConflict: 'id', ignoreDuplicates: true }
   );

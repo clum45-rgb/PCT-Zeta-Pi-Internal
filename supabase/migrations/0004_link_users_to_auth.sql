@@ -9,7 +9,7 @@ create table if not exists public.users (
   id uuid primary key references auth.users (id) on delete cascade,
   email text not null unique,
   name text not null,
-  role text not null check (role in ('member', 'leadership', 'exec')),
+  role text not null check (role in ('active', 'leadership', 'exec')),
   committee text,
   created_at timestamptz not null default now()
 );
@@ -38,7 +38,7 @@ begin
     new.id,
     new.email,
     split_part(new.email, '@', 1),
-    'member'
+    'active'
   )
   on conflict (id) do nothing;
   return new;

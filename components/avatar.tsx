@@ -1,10 +1,23 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, radii } from '../lib/theme';
 
-export function Avatar({ initials }: { initials: string }) {
+export function Avatar({
+  initials,
+  size = 44,
+}: {
+  initials: string;
+  size?: number;
+}) {
   return (
-    <View style={styles.circle}>
-      <Text style={styles.initials}>{initials}</Text>
+    <View
+      style={[
+        styles.circle,
+        { height: size, width: size, borderRadius: size / 2 },
+      ]}
+    >
+      <Text style={[styles.initials, { fontSize: size * 0.32 }]}>
+        {initials}
+      </Text>
     </View>
   );
 }
@@ -14,13 +27,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.gold,
     borderRadius: radii.avatar,
-    height: 44,
     justifyContent: 'center',
-    width: 44,
   },
   initials: {
     color: colors.purple,
-    fontSize: 14,
     fontWeight: '700',
   },
 });

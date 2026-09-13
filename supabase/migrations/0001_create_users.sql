@@ -6,7 +6,7 @@
 --   id uuid primary key default gen_random_uuid(),
 --   email text not null unique,
 --   name text not null,
---   role text not null check (role in ('member', 'leadership', 'exec')),
+--   role text not null check (role in ('active', 'leadership', 'exec')),
 --   committee text,
 --   created_at timestamptz not null default now()
 -- );

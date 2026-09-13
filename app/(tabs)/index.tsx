@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Avatar } from '../../components/avatar';
@@ -27,7 +27,15 @@ export default function DashboardScreen() {
       <ScrollView contentContainerStyle={styles.content}>
         <BrandHeader
           overlap
-          right={<Avatar initials={initials} />}
+          right={
+            <Pressable
+              onPress={() => router.push('/profile')}
+              accessibilityRole="button"
+              accessibilityLabel="Open profile"
+            >
+              <Avatar initials={initials} />
+            </Pressable>
+          }
           title={`${timeOfDayGreeting()}, ${firstName}`}
         />
         <NextEventCard

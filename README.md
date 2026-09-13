@@ -61,7 +61,7 @@ Apply migrations through the Supabase CLI / dashboard once the project is initia
 
 Planned MVP tables (not created yet):
 
-- `users` — id, email, name, role (`member` / `leadership` / `exec`), committee, created_at
+- `users` — id, email, name, role (`active` / `leadership` / `exec`), committee, created_at
 - `events` — id, title, description, event_date, start_time, dress_code, location, is_mandatory, created_by, created_at
 - `attendance` — id, event_id, user_id, checked_in_at
 
