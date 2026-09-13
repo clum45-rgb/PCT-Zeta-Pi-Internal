@@ -1,5 +1,6 @@
 export { Avatar } from './avatar';
 export { BrandHeader } from './brand-header';
+export { ComingSoon } from './coming-soon';
 export { EditAvatar } from './edit-avatar';
 export { EditNavBar } from './edit-nav-bar';
 export { NextEventCard } from './next-event-card';

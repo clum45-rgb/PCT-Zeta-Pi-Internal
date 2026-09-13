@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { colors } from '../lib/theme';
+import { colors, radii, spacing, type } from '../lib/theme';
 
 export type SettingsRow = {
   icon: keyof typeof Feather.glyphMap;
@@ -24,9 +24,9 @@ export function SettingsGroup({ title, rows }: SettingsGroupProps) {
             onPress={row.onPress}
             style={[styles.row, index > 0 ? styles.rowBorder : null]}
           >
-            <Feather color={colors.purple} name={row.icon} size={18} />
+            <Feather color={colors.purplePrimary} name={row.icon} size={16} />
             <Text style={styles.rowLabel}>{row.label}</Text>
-            <Feather color={colors.textMuted} name="chevron-right" size={18} />
+            <Feather color={colors.textMuted} name="chevron-right" size={16} />
           </Pressable>
         ))}
       </View>
@@ -36,19 +36,19 @@ export function SettingsGroup({ title, rows }: SettingsGroupProps) {
 
 const styles = StyleSheet.create({
   section: {
-    marginTop: 24,
-    paddingHorizontal: 20,
+    marginTop: spacing.section,
+    paddingHorizontal: spacing.screen,
   },
   sectionLabel: {
     color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 1,
+    ...type.sectionLabel,
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.card,
-    borderRadius: 14,
+    backgroundColor: colors.surfaceCard,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.card,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
   },
   row: {
@@ -59,12 +59,12 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
   },
   rowBorder: {
-    borderTopColor: colors.chipBorder,
+    borderTopColor: colors.borderDefault,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   rowLabel: {
-    color: colors.text,
+    color: colors.textPrimary,
     flex: 1,
-    fontSize: 15,
+    ...type.body,
   },
 });

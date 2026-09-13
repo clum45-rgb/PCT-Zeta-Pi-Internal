@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
+import { colors, radii, type } from '../lib/theme';
 import { ensureUserProfile } from '../lib/users';
 
 export default function LoginScreen() {
@@ -102,43 +103,51 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   container: {
+    backgroundColor: colors.surfacePage,
     flex: 1,
     gap: 12,
     justifyContent: 'center',
-    padding: 24,
+    padding: 16,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '600',
+    color: colors.textPrimary,
+    fontSize: 17,
+    fontWeight: '500',
   },
   subtitle: {
+    color: colors.textSecondary,
+    ...type.body,
     marginBottom: 8,
   },
   input: {
-    borderColor: '#ccc',
-    borderRadius: 8,
-    borderWidth: 1,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
+    backgroundColor: colors.surfaceCard,
+    borderColor: colors.borderDefault,
+    borderRadius: radii.input,
+    borderWidth: StyleSheet.hairlineWidth,
+    color: colors.textPrimary,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   status: {
-    color: '#9b1c1c',
+    color: colors.destructiveText,
+    ...type.meta,
   },
   button: {
     alignItems: 'center',
-    backgroundColor: '#1d4ed8',
-    borderRadius: 8,
+    backgroundColor: colors.purplePrimary,
+    borderRadius: radii.button,
     paddingVertical: 12,
   },
   buttonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: colors.textOnPurple,
+    fontWeight: '500',
   },
   secondaryButton: {
     alignItems: 'center',
     paddingVertical: 8,
   },
   secondaryButtonText: {
-    color: '#1d4ed8',
+    color: colors.purplePrimary,
+    fontWeight: '500',
   },
 });

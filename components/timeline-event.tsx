@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Event } from '../types';
 import { formatEventDateLabel } from '../lib/dates';
-import { cardShadow, colors, radii } from '../lib/theme';
+import { colors, radii, type } from '../lib/theme';
 import { TagChip } from './tag-chip';
 
 type TimelineEventProps = {
@@ -49,42 +49,42 @@ const styles = StyleSheet.create({
     width: 20,
   },
   dot: {
-    backgroundColor: colors.purple,
+    backgroundColor: colors.purplePrimary,
     borderRadius: 5,
     height: 10,
     marginTop: 4,
     width: 10,
   },
   line: {
-    backgroundColor: '#D1D5DB',
+    backgroundColor: colors.borderDefault,
     flex: 1,
     marginTop: 4,
-    width: 2,
+    width: StyleSheet.hairlineWidth,
   },
   body: {
     flex: 1,
-    paddingBottom: 20,
+    paddingBottom: 16,
     paddingLeft: 12,
   },
   when: {
     color: colors.textMuted,
-    fontSize: 12,
+    ...type.meta,
     marginBottom: 8,
   },
   card: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.surfaceCard,
+    borderColor: colors.borderDefault,
     borderRadius: radii.card,
-    ...cardShadow,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: 14,
   },
   title: {
-    color: colors.text,
-    fontSize: 17,
-    fontWeight: '600',
+    color: colors.textPrimary,
+    ...type.cardTitle,
   },
   description: {
     color: colors.textMuted,
-    fontSize: 13,
+    ...type.body,
     marginTop: 4,
   },
   chips: {

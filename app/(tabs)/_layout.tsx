@@ -7,9 +7,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.purple,
+        tabBarActiveTintColor: colors.purplePrimary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.white },
+        tabBarStyle: { backgroundColor: colors.surfaceCard },
       }}
     >
       <Tabs.Screen

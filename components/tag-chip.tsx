@@ -10,7 +10,7 @@ type TagChipProps = {
 };
 
 export function TagChip({ label, icon, outlined = false }: TagChipProps) {
-  const color = colors.textMuted;
+  const color = colors.textSecondary;
 
   return (
     <View style={[styles.chip, outlined ? styles.outlined : styles.filled]}>
@@ -31,18 +31,21 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 6,
     paddingHorizontal: 10,
-    paddingVertical: 5,
+    paddingVertical: 4,
   },
   filled: {
-    backgroundColor: colors.chipBg,
+    backgroundColor: colors.surfaceCardAlt,
+    borderColor: colors.borderDefault,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   outlined: {
-    backgroundColor: 'transparent',
-    borderColor: colors.chipBorder,
-    borderWidth: 1,
+    backgroundColor: colors.surfaceCardAlt,
+    borderColor: colors.borderDefault,
+    borderWidth: StyleSheet.hairlineWidth,
   },
   label: {
-    color: colors.textMuted,
-    fontSize: 12,
+    color: colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '500',
   },
 });

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii } from '../lib/theme';
+import { colors, radii, type } from '../lib/theme';
 
 type BrandHeaderProps = {
   title: string;
@@ -38,10 +38,10 @@ export function BrandHeader({
 
 const styles = StyleSheet.create({
   banner: {
-    backgroundColor: colors.purple,
+    backgroundColor: colors.purplePrimary,
     borderBottomLeftRadius: radii.banner,
     borderBottomRightRadius: radii.banner,
-    paddingHorizontal: 20,
+    paddingHorizontal: 16,
   },
   row: {
     alignItems: 'center',
@@ -53,13 +53,13 @@ const styles = StyleSheet.create({
     paddingRight: 12,
   },
   title: {
-    color: colors.white,
+    color: colors.textOnPurple,
     fontSize: 24,
     fontWeight: '600',
   },
   subtitle: {
     color: 'rgba(255,255,255,0.75)',
-    fontSize: 14,
+    ...type.body,
     marginTop: 4,
   },
 });

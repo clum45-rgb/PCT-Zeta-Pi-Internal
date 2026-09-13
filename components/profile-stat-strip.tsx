@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { cardShadow, colors } from '../lib/theme';
+import { cardShadow, colors, radii, spacing, type } from '../lib/theme';
 
 type ProfileStatStripProps = {
   role: string;
@@ -24,11 +24,11 @@ export function ProfileStatStrip({ role, committee }: ProfileStatStripProps) {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.card,
-    borderRadius: 14,
+    backgroundColor: colors.surfaceCard,
+    borderRadius: radii.card,
     ...cardShadow,
     flexDirection: 'row',
-    marginHorizontal: 20,
+    marginHorizontal: spacing.screen,
     marginTop: -28,
     paddingVertical: 14,
   },
@@ -38,19 +38,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   divider: {
-    backgroundColor: colors.chipBorder,
-    width: 1,
+    backgroundColor: colors.borderDefault,
+    width: StyleSheet.hairlineWidth,
   },
   label: {
     color: colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
-    letterSpacing: 0.4,
+    ...type.sectionLabel,
     marginBottom: 4,
   },
   value: {
-    color: colors.text,
-    fontSize: 15,
-    fontWeight: '600',
+    color: colors.textPrimary,
+    ...type.cardTitle,
   },
 });

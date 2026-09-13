@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { Event } from '../types';
 import { formatDayName } from '../lib/dates';
-import { colors } from '../lib/theme';
+import { colors, type } from '../lib/theme';
 
 type WeekEventRowProps = {
   event: Event;
@@ -15,7 +15,7 @@ export function WeekEventRow({ event, onPress }: WeekEventRowProps) {
   return (
     <Pressable onPress={onPress} style={styles.row}>
       <View style={styles.iconWrap}>
-        <Feather color={colors.purple} name="calendar" size={16} />
+        <Feather color={colors.purplePrimary} name="calendar" size={16} />
       </View>
       <View style={styles.copy}>
         <Text style={styles.title}>{event.title}</Text>
@@ -33,11 +33,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     gap: 12,
-    paddingVertical: 12,
+    paddingVertical: 10,
   },
   iconWrap: {
     alignItems: 'center',
-    backgroundColor: colors.chipBg,
+    backgroundColor: colors.surfaceCardAlt,
     borderRadius: 10,
     height: 36,
     justifyContent: 'center',
@@ -47,13 +47,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: colors.text,
-    fontSize: 16,
-    fontWeight: '500',
+    color: colors.textPrimary,
+    ...type.cardTitle,
   },
   meta: {
     color: colors.textMuted,
-    fontSize: 13,
+    ...type.meta,
     marginTop: 2,
   },
 });

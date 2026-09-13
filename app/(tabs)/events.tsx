@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { BrandHeader } from '../../components/brand-header';
 import { TimelineEvent } from '../../components/timeline-event';
 import { useAuth } from '../../lib/auth-context';
-import { colors } from '../../lib/theme';
+import { colors, spacing, type } from '../../lib/theme';
 import { useUpcomingEvents } from '../../lib/use-upcoming-events';
 
 export default function EventsTimelineScreen() {
@@ -43,22 +43,22 @@ export default function EventsTimelineScreen() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfacePage,
     flex: 1,
   },
   list: {
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.screen,
     paddingTop: 20,
     paddingBottom: 32,
   },
   muted: {
     color: colors.textMuted,
-    fontSize: 14,
+    ...type.body,
     paddingVertical: 8,
   },
   error: {
-    color: '#9b1c1c',
-    fontSize: 14,
+    color: colors.destructiveText,
+    ...type.body,
     paddingVertical: 8,
   },
 });

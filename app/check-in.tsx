@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useAuth } from '../lib/auth-context';
-import { colors } from '../lib/theme';
+import { colors, radii, spacing, type } from '../lib/theme';
 
 export default function QrCheckIn() {
   const { session, ready } = useAuth();
@@ -23,8 +23,8 @@ export default function QrCheckIn() {
   if (!permission.granted) {
     return (
       <View style={styles.screen}>
-        <Ionicons color={colors.purple} name="qr-code-outline" size={40} />
-        <Text style={styles.title}>QR Check-In</Text>
+        <Ionicons color={colors.goldAccent} name="qr-code-outline" size={40} />
+        <Text style={styles.title}>QR check-in</Text>
         <Text style={styles.muted}>
           Camera access is required to scan a check-in code.
         </Text>
@@ -37,7 +37,7 @@ export default function QrCheckIn() {
 
   return (
     <View style={styles.screen}>
-      <Text style={styles.title}>QR Check-In</Text>
+      <Text style={styles.title}>QR check-in</Text>
       {eventId ? (
         <Text style={styles.muted}>Event {eventId}</Text>
       ) : (
@@ -57,31 +57,31 @@ export default function QrCheckIn() {
 
 const styles = StyleSheet.create({
   screen: {
-    backgroundColor: colors.surface,
+    backgroundColor: colors.purpleDark,
     flex: 1,
-    padding: 20,
+    padding: spacing.screen,
   },
   title: {
-    color: colors.text,
-    fontSize: 22,
-    fontWeight: '600',
+    color: colors.textOnPurple,
+    ...type.screenTitle,
     marginBottom: 8,
   },
   muted: {
-    color: colors.textMuted,
+    color: 'rgba(255,255,255,0.72)',
+    ...type.body,
     marginBottom: 16,
   },
   link: {
-    color: colors.purple,
-    fontWeight: '600',
+    color: colors.goldAccent,
+    fontWeight: '500',
   },
   camera: {
-    borderRadius: 16,
+    borderRadius: radii.card,
     flex: 1,
     overflow: 'hidden',
   },
   status: {
-    color: colors.purple,
+    color: colors.goldAccent,
     marginTop: 12,
   },
 });

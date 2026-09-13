@@ -27,10 +27,10 @@ export const colors = {
 };
 
 export const radii = {
-  card: 16,
-  chip: 999,
+  card: 14,
+  chip: 20,
   banner: 24,
-  button: 12,
+  button: 10,
   input: 10,
   avatar: 999,
 };

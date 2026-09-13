@@ -24,8 +24,8 @@ function RootStack() {
   return (
     <Stack
       screenOptions={{
-        headerTintColor: colors.purple,
-        headerTitleStyle: { color: colors.text },
+        headerTintColor: colors.purplePrimary,
+        headerTitleStyle: { color: colors.textPrimary, fontWeight: '500' },
       }}
     >
       <Stack.Screen
@@ -37,11 +37,22 @@ function RootStack() {
         }}
       />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="check-in" options={{ title: 'QR Check-In' }} />
+      <Stack.Screen name="check-in" options={{ title: 'QR check-in' }} />
       <Stack.Screen name="event/[id]" options={{ title: 'Event' }} />
       <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
-      <Stack.Screen name="account/[slug]" options={{ title: 'Account' }} />
-      <Stack.Screen name="support/[slug]" options={{ title: 'Support' }} />
+      <Stack.Screen
+        name="account/notifications"
+        options={{ title: 'Notifications' }}
+      />
+      <Stack.Screen name="account/privacy" options={{ title: 'Privacy' }} />
+      <Stack.Screen
+        name="support/help"
+        options={{ title: 'Help & feedback' }}
+      />
+      <Stack.Screen
+        name="support/handbook"
+        options={{ title: 'Chapter handbook' }}
+      />
     </Stack>
   );
 }
