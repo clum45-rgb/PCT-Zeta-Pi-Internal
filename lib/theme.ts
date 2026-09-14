@@ -24,6 +24,9 @@ export const colors = {
   textOnPurple: '#FFFFFF',
   chipBorder: '#D1D5DB',
   borderDefault: '#D1D5DB',
+  rsvpGoing: '#1D6E33',
+  rsvpLate: '#7A5A05',
+  rsvpNotGoing: '#8A8A8A',
 };
 
 export const radii = {

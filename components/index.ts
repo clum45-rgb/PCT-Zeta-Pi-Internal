@@ -1,11 +1,14 @@
+export { AttendeeGroup } from './attendee-group';
 export { Avatar } from './avatar';
 export { BrandHeader } from './brand-header';
 export { ComingSoon } from './coming-soon';
+export { EventDetailsHeader } from './event-details-header';
 export { EditAvatar } from './edit-avatar';
 export { EditNavBar } from './edit-nav-bar';
 export { NextEventCard } from './next-event-card';
 export { EditableField, LockedField } from './profile-field';
 export { ProfileHeader } from './profile-header';
+export { RsvpSegmentedControl } from './rsvp-segmented-control';
 export { ProfileStatStrip } from './profile-stat-strip';
 export { SettingsGroup } from './settings-group';
 export { TagChip } from './tag-chip';

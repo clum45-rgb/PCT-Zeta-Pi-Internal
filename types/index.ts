@@ -25,6 +25,28 @@ export type Event = {
   created_at: string;
 };
 
+export type RsvpStatus = 'going' | 'late' | 'not_going';
+
+export type Rsvp = {
+  id: string;
+  event_id: string;
+  user_id: string;
+  status: RsvpStatus;
+  reason: string | null;
+  updated_at: string;
+};
+
+export type RsvpMember = {
+  id: string;
+  event_id: string;
+  user_id: string;
+  status: RsvpStatus;
+  reason: string | null;
+  updated_at: string;
+  first_name: string;
+  last_name: string;
+};
+
 export type Attendance = {
   id: string;
   event_id: string;

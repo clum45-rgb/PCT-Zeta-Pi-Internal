@@ -20,6 +20,25 @@ function toEvent(row: Record<string, unknown>): Event {
   };
 }
 
+export async function fetchEventById(eventId: string): Promise<{
+  data: Event | null;
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(
+      'id, title, description, event_date, start_time, dress_code, location, is_mandatory, created_by, created_at'
+    )
+    .eq('id', eventId)
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ? toEvent(data) : null, error: null };
+}
+
 export async function fetchUpcomingEvents(days = 7): Promise<{
   data: Event[];
   error: string | null;

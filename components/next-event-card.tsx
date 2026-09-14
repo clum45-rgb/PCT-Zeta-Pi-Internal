@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import type { Event } from '../types';
 import { formatDateTimeLocation } from '../lib/dates';
 import { cardShadow, colors, radii, spacing, type } from '../lib/theme';
@@ -7,10 +7,10 @@ import { TagChip } from './tag-chip';
 
 type NextEventCardProps = {
   event: Event | null;
-  onCheckIn: (eventId: string) => void;
+  onSeeDetails: (eventId: string) => void;
 };
 
-export function NextEventCard({ event, onCheckIn }: NextEventCardProps) {
+export function NextEventCard({ event, onSeeDetails }: NextEventCardProps) {
   if (!event) {
     return (
       <View style={styles.card}>
@@ -33,13 +33,9 @@ export function NextEventCard({ event, onCheckIn }: NextEventCardProps) {
           <TagChip icon="map-pin" label={event.location} />
         ) : null}
       </View>
-      <Pressable onPress={() => onCheckIn(event.id)} style={styles.button}>
-        <Ionicons
-          color={colors.textOnPurple}
-          name="qr-code-outline"
-          size={18}
-        />
-        <Text style={styles.buttonText}>Check in</Text>
+      <Pressable onPress={() => onSeeDetails(event.id)} style={styles.button}>
+        <Feather color={colors.textOnPurple} name="arrow-right" size={16} />
+        <Text style={styles.buttonText}>See details</Text>
       </Pressable>
     </View>
   );

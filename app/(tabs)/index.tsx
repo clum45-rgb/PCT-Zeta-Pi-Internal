@@ -40,8 +40,11 @@ export default function DashboardScreen() {
         />
         <NextEventCard
           event={nextEvent}
-          onCheckIn={(eventId) =>
-            router.push({ pathname: '/check-in', params: { eventId } })
+          onSeeDetails={(eventId) =>
+            router.push({
+              pathname: '/event/[id]',
+              params: { id: eventId },
+            })
           }
         />
         <View style={styles.week}>

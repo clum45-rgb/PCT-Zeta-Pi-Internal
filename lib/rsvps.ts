@@ -1,0 +1,94 @@
+import type { RsvpMember, RsvpStatus } from '../types';
+import { supabase } from './supabase';
+
+function isRsvpStatus(value: string): value is RsvpStatus {
+  return value === 'going' || value === 'late' || value === 'not_going';
+}
+
+type UserEmbed = {
+  first_name?: string | null;
+  last_name?: string | null;
+  name?: string | null;
+};
+
+function memberFromRow(row: {
+  id: string;
+  event_id: string;
+  user_id: string;
+  status: string;
+  reason?: string | null;
+  updated_at: string;
+  users?: UserEmbed | UserEmbed[] | null;
+}): RsvpMember | null {
+  if (!isRsvpStatus(row.status)) {
+    return null;
+  }
+
+  const profile = Array.isArray(row.users) ? row.users[0] : row.users;
+  const firstName = profile?.first_name?.trim() || '';
+  const lastName = profile?.last_name?.trim() || '';
+  const legacy = profile?.name?.trim() || '';
+
+  return {
+    id: row.id,
+    event_id: row.event_id,
+    user_id: row.user_id,
+    status: row.status,
+    reason: row.reason ?? null,
+    updated_at: row.updated_at,
+    first_name: firstName || legacy.split(/\s+/)[0] || 'Member',
+    last_name: lastName || legacy.split(/\s+/).slice(1).join(' '),
+  };
+}
+
+export async function fetchEventRsvps(eventId: string): Promise<{
+  data: RsvpMember[];
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('rsvps')
+    .select(
+      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name)'
+    )
+    .eq('event_id', eventId)
+    .order('updated_at', { ascending: true });
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  return {
+    data: (data ?? [])
+      .map((row) => memberFromRow(row))
+      .filter((row): row is RsvpMember => row !== null),
+    error: null,
+  };
+}
+
+export async function upsertEventRsvp(
+  eventId: string,
+  userId: string,
+  status: RsvpStatus
+): Promise<{ data: RsvpMember | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('rsvps')
+    .upsert(
+      {
+        event_id: eventId,
+        user_id: userId,
+        status,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'event_id,user_id' }
+    )
+    .select(
+      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name)'
+    )
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ? memberFromRow(data) : null, error: null };
+}
