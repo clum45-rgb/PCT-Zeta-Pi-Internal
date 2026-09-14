@@ -48,6 +48,7 @@ export function AttendeeGroup({
             style={[styles.row, index === 0 ? null : styles.rowBorder]}
           >
             <Avatar
+              imageUri={member.avatar_url}
               initials={initialsFromNames(member.first_name, member.last_name)}
               size={36}
             />

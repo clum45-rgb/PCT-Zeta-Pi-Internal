@@ -9,6 +9,7 @@ type UserEmbed = {
   first_name?: string | null;
   last_name?: string | null;
   name?: string | null;
+  avatar_url?: string | null;
 };
 
 function memberFromRow(row: {
@@ -38,6 +39,7 @@ function memberFromRow(row: {
     updated_at: row.updated_at,
     first_name: firstName || legacy.split(/\s+/)[0] || 'Member',
     last_name: lastName || legacy.split(/\s+/).slice(1).join(' '),
+    avatar_url: profile?.avatar_url ?? null,
   };
 }
 
@@ -48,7 +50,7 @@ export async function fetchEventRsvps(eventId: string): Promise<{
   const { data, error } = await supabase
     .from('rsvps')
     .select(
-      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name)'
+      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name, avatar_url)'
     )
     .eq('event_id', eventId)
     .order('updated_at', { ascending: true });
@@ -82,7 +84,7 @@ export async function upsertEventRsvp(
       { onConflict: 'event_id,user_id' }
     )
     .select(
-      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name)'
+      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name, avatar_url)'
     )
     .maybeSingle();
 

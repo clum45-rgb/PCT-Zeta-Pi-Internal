@@ -18,7 +18,7 @@ function sortMembers(members: RsvpMember[]): RsvpMember[] {
 
 export function useEventDetails(eventId: string | undefined) {
   const { session } = useAuth();
-  const { firstName, lastName } = useProfile();
+  const { firstName, lastName, avatarUrl } = useProfile();
   const userId = session?.user.id;
 
   const [event, setEvent] = useState<Event | null>(null);
@@ -84,6 +84,7 @@ export function useEventDetails(eventId: string | undefined) {
         updated_at: new Date().toISOString(),
         first_name: ownRsvp?.first_name || firstName,
         last_name: ownRsvp?.last_name || lastName,
+        avatar_url: ownRsvp?.avatar_url ?? avatarUrl,
       });
       return sortMembers(next);
     });

@@ -45,6 +45,7 @@ export type RsvpMember = {
   updated_at: string;
   first_name: string;
   last_name: string;
+  avatar_url: string | null;
 };
 
 export type Attendance = {
