@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, spacing, type } from '../lib/theme';
+import { colors, spacing, type } from '../../lib/theme';
 
 export function ComingSoon({ title }: { title: string }) {
   return (

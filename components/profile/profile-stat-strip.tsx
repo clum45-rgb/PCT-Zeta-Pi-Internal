@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { cardShadow, colors, radii, spacing, type } from '../lib/theme';
+import { cardShadow, colors, radii, spacing, type } from '../../lib/theme';
 
 type ProfileStatStripProps = {
   role: string;

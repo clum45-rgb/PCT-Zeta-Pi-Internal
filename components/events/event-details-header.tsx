@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
-import type { Event } from '../types';
-import { formatDateTimeLocation } from '../lib/dates';
-import { colors, radii, spacing } from '../lib/theme';
+import type { Event } from '../../types';
+import { formatDateTimeLocation } from '../../lib/dates';
+import { colors, radii, spacing } from '../../lib/theme';
 
 type EventDetailsHeaderProps = {
   event: Event;

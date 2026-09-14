@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import type { Event } from '../types';
-import { formatDayName } from '../lib/dates';
-import { colors, type } from '../lib/theme';
+import type { Event } from '../../types';
+import { formatDayName } from '../../lib/dates';
+import { colors, type } from '../../lib/theme';
 
 type WeekEventRowProps = {
   event: Event;

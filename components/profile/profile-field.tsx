@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { colors, radii, type } from '../lib/theme';
+import { colors, radii, type } from '../../lib/theme';
 
 type EditableFieldProps = {
   label: string;

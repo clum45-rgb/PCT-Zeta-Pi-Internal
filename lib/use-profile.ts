@@ -85,7 +85,10 @@ export function useProfile() {
         }
 
         if (data && isUserRole(data.role)) {
-          const legacy = splitLegacyName(data.name, data.email ?? emailFallback);
+          const legacy = splitLegacyName(
+            data.name,
+            data.email ?? emailFallback
+          );
           setUser({
             id: data.id,
             email: data.email,
@@ -132,5 +135,7 @@ export function useProfile() {
     fullName: displayName(firstName, lastName),
     initials: initialsFromNames(firstName, lastName),
     avatarUrl: user?.avatar_url ?? null,
+    role: user?.role ?? 'active',
+    isExec: user?.role === 'exec',
   };
 }

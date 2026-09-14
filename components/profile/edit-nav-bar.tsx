@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
-import { colors, type } from '../lib/theme';
+import { colors, type } from '../../lib/theme';
 
 type EditNavBarProps = {
   title: string;

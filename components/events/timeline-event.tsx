@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { Event } from '../types';
-import { formatEventDateLabel } from '../lib/dates';
-import { colors, radii, type } from '../lib/theme';
+import type { Event } from '../../types';
+import { formatEventDateLabel } from '../../lib/dates';
+import { colors, radii, type } from '../../lib/theme';
 import { TagChip } from './tag-chip';
 
 type TimelineEventProps = {

@@ -18,6 +18,7 @@ function memberFromRow(row: {
   user_id: string;
   status: string;
   reason?: string | null;
+  excused?: boolean | null;
   updated_at: string;
   users?: UserEmbed | UserEmbed[] | null;
 }): RsvpMember | null {
@@ -36,6 +37,7 @@ function memberFromRow(row: {
     user_id: row.user_id,
     status: row.status,
     reason: row.reason ?? null,
+    excused: Boolean(row.excused),
     updated_at: row.updated_at,
     first_name: firstName || legacy.split(/\s+/)[0] || 'Member',
     last_name: lastName || legacy.split(/\s+/).slice(1).join(' '),
@@ -50,7 +52,7 @@ export async function fetchEventRsvps(eventId: string): Promise<{
   const { data, error } = await supabase
     .from('rsvps')
     .select(
-      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name, avatar_url)'
+      'id, event_id, user_id, status, reason, excused, updated_at, users(first_name, last_name, name, avatar_url)'
     )
     .eq('event_id', eventId)
     .order('updated_at', { ascending: true });
@@ -86,7 +88,7 @@ export async function upsertEventRsvp(
       { onConflict: 'event_id,user_id' }
     )
     .select(
-      'id, event_id, user_id, status, reason, updated_at, users(first_name, last_name, name, avatar_url)'
+      'id, event_id, user_id, status, reason, excused, updated_at, users(first_name, last_name, name, avatar_url)'
     )
     .maybeSingle();
 

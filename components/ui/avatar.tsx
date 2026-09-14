@@ -1,5 +1,5 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { colors, radii } from '../lib/theme';
+import { colors, radii } from '../../lib/theme';
 
 export function Avatar({
   initials,

@@ -1,8 +1,8 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import type { Event } from '../types';
-import { formatDateTimeLocation } from '../lib/dates';
-import { cardShadow, colors, radii, spacing, type } from '../lib/theme';
+import type { Event } from '../../types';
+import { formatDateTimeLocation } from '../../lib/dates';
+import { cardShadow, colors, radii, spacing, type } from '../../lib/theme';
 import { TagChip } from './tag-chip';
 
 type NextEventCardProps = {

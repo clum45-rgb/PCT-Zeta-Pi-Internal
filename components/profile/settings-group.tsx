@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { colors, radii, spacing, type } from '../lib/theme';
+import { colors, radii, spacing, type } from '../../lib/theme';
 
 export type SettingsRow = {
   icon: keyof typeof Feather.glyphMap;

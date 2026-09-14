@@ -1,10 +1,8 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Avatar } from '../../components/avatar';
-import { BrandHeader } from '../../components/brand-header';
-import { NextEventCard } from '../../components/next-event-card';
-import { WeekEventRow } from '../../components/week-event-row';
+import { NextEventCard, WeekEventRow } from '../../components/events';
+import { Avatar, BrandHeader } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { timeOfDayGreeting } from '../../lib/dates';
 import { colors } from '../../lib/theme';

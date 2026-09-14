@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, radii } from '../lib/theme';
+import { colors, radii } from '../../lib/theme';
 
 type TagChipProps = {
   label: string;

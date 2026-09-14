@@ -2,12 +2,14 @@ import { useEffect } from 'react';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { AuthProvider, useAuth } from '../lib/auth-context';
 import { colors } from '../lib/theme';
+import { isOverviewSegment, useRequireExec } from '../lib/use-require-exec';
 
 function RootStack() {
   const { session, ready } = useAuth();
   const segments = useSegments();
   const router = useRouter();
   const onLogin = segments[0] === 'login';
+  useRequireExec(isOverviewSegment(segments as string[]));
 
   useEffect(() => {
     if (!ready) {
@@ -39,6 +41,7 @@ function RootStack() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ title: 'QR check-in' }} />
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="overview/[userId]" options={{ headerShown: false }} />
       <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
       <Stack.Screen
         name="account/notifications"

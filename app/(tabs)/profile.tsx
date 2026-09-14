@@ -2,9 +2,11 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Feather from '@expo/vector-icons/Feather';
-import { ProfileHeader } from '../../components/profile-header';
-import { ProfileStatStrip } from '../../components/profile-stat-strip';
-import { SettingsGroup } from '../../components/settings-group';
+import {
+  ProfileHeader,
+  ProfileStatStrip,
+  SettingsGroup,
+} from '../../components/profile';
 import { useAuth } from '../../lib/auth-context';
 import { supabase } from '../../lib/supabase';
 import { colors } from '../../lib/theme';

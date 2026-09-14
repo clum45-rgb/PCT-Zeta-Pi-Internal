@@ -3,10 +3,12 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AttendeeGroup } from '../../components/attendee-group';
-import { EventDetailsHeader } from '../../components/event-details-header';
-import { RsvpReasonModal } from '../../components/rsvp-reason-modal';
-import { RsvpSegmentedControl } from '../../components/rsvp-segmented-control';
+import {
+  AttendeeGroup,
+  EventDetailsHeader,
+  RsvpReasonModal,
+  RsvpSegmentedControl,
+} from '../../components/events';
 import { useAuth } from '../../lib/auth-context';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { useEventDetails } from '../../lib/use-event-details';

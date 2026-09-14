@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
-import { colors } from '../lib/theme';
-import { Avatar } from './avatar';
+import { colors } from '../../lib/theme';
+import { Avatar } from '../ui/avatar';
 
 type EditAvatarProps = {
   initials: string;

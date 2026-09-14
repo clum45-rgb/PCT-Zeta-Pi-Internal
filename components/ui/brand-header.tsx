@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, type } from '../lib/theme';
+import { colors, radii, type } from '../../lib/theme';
 
 type BrandHeaderProps = {
   title: string;

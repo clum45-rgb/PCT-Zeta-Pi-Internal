@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { RsvpStatus } from '../types';
-import { colors, radii } from '../lib/theme';
+import type { RsvpStatus } from '../../types';
+import { colors, radii } from '../../lib/theme';
 
 const SEGMENTS: { status: RsvpStatus; label: string }[] = [
   { status: 'going', label: 'Going' },

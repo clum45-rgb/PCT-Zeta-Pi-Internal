@@ -1,8 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
-import type { RsvpMember, RsvpStatus } from '../types';
-import { displayName, initialsFromNames } from '../lib/dates';
-import { colors, type } from '../lib/theme';
-import { Avatar } from './avatar';
+import type { RsvpMember, RsvpStatus } from '../../types';
+import { displayName, initialsFromNames } from '../../lib/dates';
+import { colors, type } from '../../lib/theme';
+import { Avatar } from '../ui/avatar';
 
 const STATUS_COPY: Record<
   RsvpStatus,

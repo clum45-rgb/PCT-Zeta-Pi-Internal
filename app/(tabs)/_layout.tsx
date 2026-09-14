@@ -1,8 +1,12 @@
 import { Tabs } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
 import { colors } from '../../lib/theme';
+import { useProfile } from '../../lib/use-profile';
 
 export default function TabsLayout() {
+  const { isExec, loading } = useProfile();
+  const showOverview = !loading && isExec;
+
   return (
     <Tabs
       screenOptions={{
@@ -27,6 +31,16 @@ export default function TabsLayout() {
           title: 'Events',
           tabBarIcon: ({ color, size }) => (
             <Feather color={color} name="calendar" size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="overview"
+        options={{
+          title: 'Overview',
+          href: showOverview ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Feather color={color} name="bar-chart-2" size={size} />
           ),
         }}
       />

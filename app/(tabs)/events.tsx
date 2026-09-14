@@ -1,8 +1,8 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { BrandHeader } from '../../components/brand-header';
-import { TimelineEvent } from '../../components/timeline-event';
+import { TimelineEvent } from '../../components/events';
+import { BrandHeader } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { colors, spacing, type } from '../../lib/theme';
 import { useUpcomingEvents } from '../../lib/use-upcoming-events';

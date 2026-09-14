@@ -94,6 +94,8 @@ export function useEventDetails(eventId: string | undefined) {
         user_id: userId,
         status,
         reason: nextReason,
+        excused:
+          status === ownRsvp?.status ? (ownRsvp?.excused ?? false) : false,
         updated_at: new Date().toISOString(),
         first_name: ownRsvp?.first_name || firstName,
         last_name: ownRsvp?.last_name || lastName,

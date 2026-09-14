@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors, radii, spacing, type } from '../lib/theme';
-import { Avatar } from './avatar';
+import { colors, radii, spacing, type } from '../../lib/theme';
+import { Avatar } from '../ui/avatar';
 
 type ProfileHeaderProps = {
   name: string;

@@ -10,6 +10,7 @@ export const colors = {
   successText: '#1D6E33',
   destructive: '#A3332F',
   destructiveText: '#A3332F',
+  destructiveBg: '#FBE2E1',
   surface: '#F3F4F6',
   surfacePage: '#F3F4F6',
   card: '#FFFFFF',

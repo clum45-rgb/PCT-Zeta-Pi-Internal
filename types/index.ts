@@ -33,6 +33,7 @@ export type Rsvp = {
   user_id: string;
   status: RsvpStatus;
   reason: string | null;
+  excused: boolean;
   updated_at: string;
 };
 
@@ -42,10 +43,36 @@ export type RsvpMember = {
   user_id: string;
   status: RsvpStatus;
   reason: string | null;
+  excused: boolean;
   updated_at: string;
   first_name: string;
   last_name: string;
   avatar_url: string | null;
+};
+
+export type AttendanceIssueStatus = Extract<RsvpStatus, 'late' | 'not_going'>;
+
+export type AttendanceRecord = {
+  id: string;
+  user_id: string;
+  event_id: string;
+  status: AttendanceIssueStatus;
+  reason: string | null;
+  excused: boolean;
+  event_title: string;
+  event_date: string;
+};
+
+export type MemberAttendanceSummary = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  committee: string | null;
+  avatar_url: string | null;
+  unexcusedLate: number;
+  unexcusedAbsent: number;
+  hasLate: boolean;
+  hasAbsent: boolean;
 };
 
 export type Attendance = {

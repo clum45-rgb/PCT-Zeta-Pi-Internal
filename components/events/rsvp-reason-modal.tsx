@@ -9,8 +9,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import type { RsvpStatus } from '../types';
-import { colors, radii, type } from '../lib/theme';
+import type { RsvpStatus } from '../../types';
+import { colors, radii, type } from '../../lib/theme';
 
 type RsvpReasonModalProps = {
   status: Extract<RsvpStatus, 'late' | 'not_going'> | null;

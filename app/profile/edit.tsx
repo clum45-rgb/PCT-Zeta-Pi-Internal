@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { EditAvatar } from '../../components/edit-avatar';
-import { EditNavBar } from '../../components/edit-nav-bar';
-import { EditableField, LockedField } from '../../components/profile-field';
+import {
+  EditAvatar,
+  EditNavBar,
+  EditableField,
+  LockedField,
+} from '../../components/profile';
 import { useAuth } from '../../lib/auth-context';
 import { initialsFromNames } from '../../lib/dates';
 import { pickProfilePhoto, uploadProfilePhoto } from '../../lib/photos';

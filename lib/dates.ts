@@ -82,6 +82,44 @@ export function timeOfDayGreeting(): string {
   return 'Good evening';
 }
 
+function quarterKey(date: Date): string {
+  const month = date.getMonth();
+  const bucket = month <= 2 ? 'W' : month <= 5 ? 'Sp' : month <= 7 ? 'Su' : 'F';
+  return `${date.getFullYear()}-${bucket}`;
+}
+
+export function currentQuarterLabel(now = new Date()): string {
+  const month = now.getMonth();
+  const year = now.getFullYear();
+  if (month <= 2) {
+    return `Winter ${year}`;
+  }
+  if (month <= 5) {
+    return `Spring ${year}`;
+  }
+  if (month <= 7) {
+    return `Summer ${year}`;
+  }
+  return `Fall ${year}`;
+}
+
+export function isInCurrentQuarter(
+  eventDate: string,
+  now = new Date()
+): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(eventDate)) {
+    return false;
+  }
+  return quarterKey(parseEventDate(eventDate)) === quarterKey(now);
+}
+
+export function formatShortDate(eventDate: string): string {
+  return parseEventDate(eventDate).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
 export function displayName(firstName: string, lastName: string): string {
   return `${firstName} ${lastName}`.trim() || 'Member';
 }
