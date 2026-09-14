@@ -8,6 +8,7 @@ export { EditNavBar } from './edit-nav-bar';
 export { NextEventCard } from './next-event-card';
 export { EditableField, LockedField } from './profile-field';
 export { ProfileHeader } from './profile-header';
+export { RsvpReasonModal } from './rsvp-reason-modal';
 export { RsvpSegmentedControl } from './rsvp-segmented-control';
 export { ProfileStatStrip } from './profile-stat-strip';
 export { SettingsGroup } from './settings-group';

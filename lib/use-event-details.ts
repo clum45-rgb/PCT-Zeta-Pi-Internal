@@ -65,9 +65,22 @@ export function useEventDetails(eventId: string | undefined) {
 
   const ownRsvp = rsvps.find((row) => row.user_id === userId) ?? null;
 
-  async function setStatus(status: RsvpStatus) {
-    if (!eventId || !userId || saving || ownRsvp?.status === status) {
-      return;
+  async function setStatus(
+    status: RsvpStatus,
+    reason: string | null = null
+  ): Promise<boolean> {
+    if (!eventId || !userId || saving) {
+      return false;
+    }
+
+    const nextReason = status === 'going' ? null : reason?.trim() || null;
+    if (status !== 'going' && !nextReason) {
+      setError('A reason is required.');
+      return false;
+    }
+
+    if (ownRsvp?.status === status && (ownRsvp.reason ?? null) === nextReason) {
+      return true;
     }
 
     const previous = rsvps;
@@ -80,7 +93,7 @@ export function useEventDetails(eventId: string | undefined) {
         event_id: eventId,
         user_id: userId,
         status,
-        reason: ownRsvp?.reason ?? null,
+        reason: nextReason,
         updated_at: new Date().toISOString(),
         first_name: ownRsvp?.first_name || firstName,
         last_name: ownRsvp?.last_name || lastName,
@@ -89,13 +102,13 @@ export function useEventDetails(eventId: string | undefined) {
       return sortMembers(next);
     });
 
-    const result = await upsertEventRsvp(eventId, userId, status);
+    const result = await upsertEventRsvp(eventId, userId, status, nextReason);
     setSaving(false);
 
     if (result.error) {
       setRsvps(previous);
       setError(result.error);
-      return;
+      return false;
     }
 
     if (result.data) {
@@ -106,12 +119,15 @@ export function useEventDetails(eventId: string | undefined) {
         ])
       );
     }
+
+    return true;
   }
 
   return {
     event,
     rsvps,
     ownStatus: ownRsvp?.status ?? null,
+    ownReason: ownRsvp?.reason ?? null,
     loading,
     error,
     saving,

@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AttendeeGroup } from '../../components/attendee-group';
 import { EventDetailsHeader } from '../../components/event-details-header';
+import { RsvpReasonModal } from '../../components/rsvp-reason-modal';
 import { RsvpSegmentedControl } from '../../components/rsvp-segmented-control';
 import { useAuth } from '../../lib/auth-context';
 import { colors, radii, spacing, type } from '../../lib/theme';
@@ -16,8 +18,21 @@ export default function EventDetailsScreen() {
   const { session, ready } = useAuth();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { event, rsvps, ownStatus, loading, error, saving, setStatus } =
+  const { event, rsvps, ownStatus, ownReason, loading, error, saving, setStatus } =
     useEventDetails(id);
+  const [reasonStatus, setReasonStatus] = useState<
+    Extract<RsvpStatus, 'late' | 'not_going'> | null
+  >(null);
+
+  function handleRsvpChange(status: RsvpStatus) {
+    if (status === 'late' || status === 'not_going') {
+      setReasonStatus(status);
+      return;
+    }
+
+    setReasonStatus(null);
+    setStatus('going');
+  }
 
   if (!ready || !session) {
     return null;
@@ -73,7 +88,7 @@ export default function EventDetailsScreen() {
           <Text style={styles.sectionLabel}>Your RSVP</Text>
           <RsvpSegmentedControl
             disabled={saving}
-            onChange={setStatus}
+            onChange={handleRsvpChange}
             value={ownStatus}
           />
           {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -87,6 +102,23 @@ export default function EventDetailsScreen() {
           ))}
         </View>
       </ScrollView>
+      <RsvpReasonModal
+        initialReason={
+          reasonStatus && reasonStatus === ownStatus ? (ownReason ?? '') : ''
+        }
+        onCancel={() => setReasonStatus(null)}
+        onSubmit={async (reason) => {
+          if (!reasonStatus) {
+            return;
+          }
+          const saved = await setStatus(reasonStatus, reason);
+          if (saved) {
+            setReasonStatus(null);
+          }
+        }}
+        status={reasonStatus}
+        submitting={saving}
+      />
     </View>
   );
 }

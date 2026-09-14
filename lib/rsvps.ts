@@ -70,7 +70,8 @@ export async function fetchEventRsvps(eventId: string): Promise<{
 export async function upsertEventRsvp(
   eventId: string,
   userId: string,
-  status: RsvpStatus
+  status: RsvpStatus,
+  reason: string | null = null
 ): Promise<{ data: RsvpMember | null; error: string | null }> {
   const { data, error } = await supabase
     .from('rsvps')
@@ -79,6 +80,7 @@ export async function upsertEventRsvp(
         event_id: eventId,
         user_id: userId,
         status,
+        reason,
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'event_id,user_id' }
