@@ -1,5 +1,10 @@
 export { AttendeeGroup } from './attendee-group';
+export { DressCodeControl } from './dress-code-control';
+export { EventDateTimeFields } from './event-datetime-fields';
+export { EventDeleteModal } from './event-delete-modal';
 export { EventDetailsHeader } from './event-details-header';
+export { EventForm } from './event-form';
+export { EventFormNav } from './event-form-nav';
 export { NextEventCard } from './next-event-card';
 export { RsvpReasonModal } from './rsvp-reason-modal';
 export { RsvpSegmentedControl } from './rsvp-segmented-control';

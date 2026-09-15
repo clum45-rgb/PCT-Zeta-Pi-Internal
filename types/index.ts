@@ -12,6 +12,8 @@ export type User = {
   created_at: string;
 };
 
+export type DressCode = 'Casual' | 'Bus. casual' | 'Bus. formal';
+
 export type Event = {
   id: string;
   title: string;
@@ -23,6 +25,20 @@ export type Event = {
   is_mandatory: boolean;
   created_by: string | null;
   created_at: string;
+};
+
+export type EventWriteInput = {
+  title: string;
+  description: string | null;
+  event_date: string;
+  start_time: string;
+  dress_code: DressCode;
+  location: string;
+  is_mandatory: boolean;
+};
+
+export type NewEventInput = EventWriteInput & {
+  created_by: string;
 };
 
 export type RsvpStatus = 'going' | 'late' | 'not_going';

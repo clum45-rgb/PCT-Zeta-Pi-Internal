@@ -137,5 +137,6 @@ export function useProfile() {
     avatarUrl: user?.avatar_url ?? null,
     role: user?.role ?? 'active',
     isExec: user?.role === 'exec',
+    canCreateEvents: user?.role === 'exec' || user?.role === 'leadership',
   };
 }

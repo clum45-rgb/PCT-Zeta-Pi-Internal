@@ -1,16 +1,26 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Event } from '../../types';
 import { formatDateTimeLocation } from '../../lib/dates';
 import { colors, radii, spacing } from '../../lib/theme';
 
 type EventDetailsHeaderProps = {
   event: Event;
+  canManage?: boolean;
   onBack: () => void;
+  onEdit?: () => void;
+  onDelete?: () => void;
 };
 
-export function EventDetailsHeader({ event, onBack }: EventDetailsHeaderProps) {
+export function EventDetailsHeader({
+  event,
+  canManage = false,
+  onBack,
+  onEdit,
+  onDelete,
+}: EventDetailsHeaderProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -20,15 +30,56 @@ export function EventDetailsHeader({ event, onBack }: EventDetailsHeaderProps) {
           accessibilityLabel="Go back"
           hitSlop={8}
           onPress={onBack}
-          style={styles.back}
+          style={styles.side}
         >
           <Feather color={colors.textOnPurple} name="chevron-left" size={22} />
         </Pressable>
         <Text style={styles.screenLabel}>Event details</Text>
-        <View style={styles.back} />
+        {canManage ? (
+          <View style={styles.actions}>
+            <Pressable
+              accessibilityLabel="Edit event"
+              hitSlop={8}
+              onPress={onEdit}
+            >
+              <Text style={styles.action}>Edit</Text>
+            </Pressable>
+            <Pressable
+              accessibilityLabel="Delete event"
+              hitSlop={8}
+              onPress={onDelete}
+            >
+              <Text style={styles.delete}>Delete</Text>
+            </Pressable>
+          </View>
+        ) : (
+          <View style={styles.side} />
+        )}
       </View>
       <Text style={styles.title}>{event.title}</Text>
       <Text style={styles.meta}>{formatDateTimeLocation(event)}</Text>
+      <View style={styles.metaRow}>
+        {event.dress_code ? (
+          <View style={styles.metaItem}>
+            <Ionicons
+              color="rgba(255,255,255,0.72)"
+              name="shirt-outline"
+              size={14}
+            />
+            <Text style={styles.attireText}>{event.dress_code}</Text>
+          </View>
+        ) : null}
+        <View style={styles.metaItem}>
+          <Feather
+            color="rgba(255,255,255,0.72)"
+            name={event.is_mandatory ? 'alert-circle' : 'minus-circle'}
+            size={14}
+          />
+          <Text style={styles.attireText}>
+            {event.is_mandatory ? 'Mandatory' : 'Optional'}
+          </Text>
+        </View>
+      </View>
     </View>
   );
 }
@@ -46,8 +97,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: 16,
   },
-  back: {
-    minWidth: 32,
+  side: {
+    minWidth: 72,
   },
   screenLabel: {
     color: 'rgba(255,255,255,0.72)',
@@ -55,6 +106,23 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '400',
     textAlign: 'center',
+  },
+  actions: {
+    alignItems: 'flex-end',
+    flexDirection: 'row',
+    gap: 12,
+    justifyContent: 'flex-end',
+    minWidth: 72,
+  },
+  action: {
+    color: colors.textOnPurple,
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  delete: {
+    color: colors.destructiveBg,
+    fontSize: 15,
+    fontWeight: '500',
   },
   title: {
     color: colors.textOnPurple,
@@ -66,5 +134,21 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '400',
     marginTop: 6,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 14,
+    marginTop: 8,
+  },
+  metaItem: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 6,
+  },
+  attireText: {
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: 13,
+    fontWeight: '400',
   },
 });

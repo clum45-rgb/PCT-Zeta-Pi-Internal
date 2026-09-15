@@ -5,26 +5,43 @@ import { StatusBar } from 'expo-status-bar';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import {
   AttendeeGroup,
+  EventDeleteModal,
   EventDetailsHeader,
   RsvpReasonModal,
   RsvpSegmentedControl,
 } from '../../components/events';
 import { useAuth } from '../../lib/auth-context';
+import { startOfToday } from '../../lib/dates';
+import { deleteEvent } from '../../lib/events';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { useEventDetails } from '../../lib/use-event-details';
+import { useProfile } from '../../lib/use-profile';
 import type { RsvpStatus } from '../../types';
 
 const STATUS_ORDER: RsvpStatus[] = ['going', 'late', 'not_going'];
 
 export default function EventDetailsScreen() {
   const { session, ready } = useAuth();
+  const { canCreateEvents } = useProfile();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { event, rsvps, ownStatus, ownReason, loading, error, saving, setStatus } =
-    useEventDetails(id);
-  const [reasonStatus, setReasonStatus] = useState<
-    Extract<RsvpStatus, 'late' | 'not_going'> | null
-  >(null);
+  const {
+    event,
+    rsvps,
+    ownStatus,
+    ownReason,
+    loading,
+    error,
+    saving,
+    setStatus,
+  } = useEventDetails(id);
+  const [reasonStatus, setReasonStatus] = useState<Extract<
+    RsvpStatus,
+    'late' | 'not_going'
+  > | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   function handleRsvpChange(status: RsvpStatus) {
     if (status === 'late' || status === 'not_going') {
@@ -65,7 +82,21 @@ export default function EventDetailsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <EventDetailsHeader event={event} onBack={() => router.back()} />
+        <EventDetailsHeader
+          canManage={canCreateEvents}
+          event={event}
+          onBack={() => router.back()}
+          onDelete={() => {
+            setDeleteError(null);
+            setConfirmDelete(true);
+          }}
+          onEdit={() =>
+            router.push({
+              pathname: '/event/edit/[id]',
+              params: { id: event.id },
+            })
+          }
+        />
         <View style={styles.body}>
           <Pressable
             onPress={() =>
@@ -87,13 +118,18 @@ export default function EventDetailsScreen() {
           <Text style={styles.about}>
             {event.description?.trim() || 'No description yet.'}
           </Text>
-          <Text style={styles.sectionLabel}>Your RSVP</Text>
-          <RsvpSegmentedControl
-            disabled={saving}
-            onChange={handleRsvpChange}
-            value={ownStatus}
-          />
+          {event.event_date < startOfToday() ? null : (
+            <>
+              <Text style={styles.sectionLabel}>Your RSVP</Text>
+              <RsvpSegmentedControl
+                disabled={saving}
+                onChange={handleRsvpChange}
+                value={ownStatus}
+              />
+            </>
+          )}
           {error ? <Text style={styles.error}>{error}</Text> : null}
+          {deleteError ? <Text style={styles.error}>{deleteError}</Text> : null}
           {STATUS_ORDER.map((status) => (
             <AttendeeGroup
               currentUserId={session.user.id}
@@ -120,6 +156,25 @@ export default function EventDetailsScreen() {
         }}
         status={reasonStatus}
         submitting={saving}
+      />
+      <EventDeleteModal
+        deleting={deleting}
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          setDeleting(true);
+          setDeleteError(null);
+          const removed = await deleteEvent(event.id);
+          setDeleting(false);
+          if (removed) {
+            setDeleteError(removed);
+            setConfirmDelete(false);
+            return;
+          }
+          setConfirmDelete(false);
+          router.replace('/events');
+        }}
+        title={event.title}
+        visible={confirmDelete}
       />
     </View>
   );

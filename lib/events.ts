@@ -1,4 +1,4 @@
-import type { Event } from '../types';
+import type { Event, EventWriteInput, NewEventInput } from '../types';
 import { addDaysFromToday, startOfToday } from './dates';
 import { supabase } from './supabase';
 
@@ -56,4 +56,101 @@ export async function fetchUpcomingEvents(days = 7): Promise<{
   }
 
   return { data: (data ?? []).map((row) => toEvent(row)), error: null };
+}
+
+export async function fetchAllEvents(): Promise<{
+  data: Event[];
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(EVENT_COLUMNS)
+    .gte('event_date', startOfToday())
+    .order('event_date', { ascending: true })
+    .order('start_time', { ascending: true });
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  return { data: (data ?? []).map((row) => toEvent(row)), error: null };
+}
+
+export async function fetchPastEvents(): Promise<{
+  data: Event[];
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(EVENT_COLUMNS)
+    .lt('event_date', startOfToday())
+    .order('event_date', { ascending: false })
+    .order('start_time', { ascending: false });
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  return { data: (data ?? []).map((row) => toEvent(row)), error: null };
+}
+
+export async function createEvent(input: NewEventInput): Promise<{
+  data: Event | null;
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('events')
+    .insert({
+      title: input.title,
+      description: input.description,
+      event_date: input.event_date,
+      start_time: input.start_time,
+      dress_code: input.dress_code,
+      location: input.location,
+      is_mandatory: input.is_mandatory,
+      created_by: input.created_by,
+    })
+    .select(
+      'id, title, description, event_date, start_time, dress_code, location, is_mandatory, created_by, created_at'
+    )
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ? toEvent(data) : null, error: null };
+}
+
+export async function updateEvent(
+  eventId: string,
+  input: EventWriteInput
+): Promise<{ data: Event | null; error: string | null }> {
+  const { data, error } = await supabase
+    .from('events')
+    .update({
+      title: input.title,
+      description: input.description,
+      event_date: input.event_date,
+      start_time: input.start_time,
+      dress_code: input.dress_code,
+      location: input.location,
+      is_mandatory: input.is_mandatory,
+    })
+    .eq('id', eventId)
+    .select(
+      'id, title, description, event_date, start_time, dress_code, location, is_mandatory, created_by, created_at'
+    )
+    .maybeSingle();
+
+  if (error) {
+    return { data: null, error: error.message };
+  }
+
+  return { data: data ? toEvent(data) : null, error: null };
+}
+
+export async function deleteEvent(eventId: string): Promise<string | null> {
+  const { error } = await supabase.from('events').delete().eq('id', eventId);
+  return error?.message ?? null;
 }

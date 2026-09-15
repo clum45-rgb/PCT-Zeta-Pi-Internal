@@ -7,14 +7,20 @@ import { TagChip } from './tag-chip';
 type TimelineEventProps = {
   event: Event;
   isLast: boolean;
+  isNext?: boolean;
   onPress: () => void;
 };
 
-export function TimelineEvent({ event, isLast, onPress }: TimelineEventProps) {
+export function TimelineEvent({
+  event,
+  isLast,
+  isNext = false,
+  onPress,
+}: TimelineEventProps) {
   return (
     <View style={styles.row}>
       <View style={styles.gutter}>
-        <View style={styles.dot} />
+        <View style={[styles.dot, isNext ? styles.dotNext : null]} />
         {isLast ? null : <View style={styles.line} />}
       </View>
       <View style={styles.body}>
@@ -54,6 +60,9 @@ const styles = StyleSheet.create({
     height: 10,
     marginTop: 4,
     width: 10,
+  },
+  dotNext: {
+    backgroundColor: colors.goldAccent,
   },
   line: {
     backgroundColor: colors.borderDefault,

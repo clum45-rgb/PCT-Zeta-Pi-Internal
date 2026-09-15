@@ -20,6 +20,26 @@ export function parseEventDate(eventDate: string): Date {
   return new Date(year, (month ?? 1) - 1, day ?? 1);
 }
 
+export function parseEventTime(
+  eventDate: string,
+  startTime: string | null
+): Date | null {
+  if (!startTime) {
+    return null;
+  }
+
+  const [hourText, minuteText] = startTime.split(':');
+  const hour = Number(hourText);
+  const minute = Number(minuteText ?? 0);
+  if (Number.isNaN(hour)) {
+    return null;
+  }
+
+  const date = parseEventDate(eventDate);
+  date.setHours(hour, minute, 0, 0);
+  return date;
+}
+
 export function formatTime(startTime: string | null): string | null {
   if (!startTime) {
     return null;
@@ -118,6 +138,32 @@ export function formatShortDate(eventDate: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+export function formatPickerDate(date: Date): string {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
+export function formatPickerTime(date: Date): string {
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return formatTime(`${hour}:${minute}`) ?? '';
+}
+
+export function toEventDateParam(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function toEventTimeParam(date: Date): string {
+  const hour = String(date.getHours()).padStart(2, '0');
+  const minute = String(date.getMinutes()).padStart(2, '0');
+  return `${hour}:${minute}:00`;
 }
 
 export function displayName(firstName: string, lastName: string): string {

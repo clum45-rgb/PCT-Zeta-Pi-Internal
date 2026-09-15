@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
+import type { UserRole } from '../types';
 import { useAuth } from './auth-context';
 import { supabase } from './supabase';
+
+const EXEC_ONLY: UserRole[] = ['exec'];
 
 export function isOverviewSegment(segments: string[]): boolean {
   return (
@@ -10,11 +13,19 @@ export function isOverviewSegment(segments: string[]): boolean {
   );
 }
 
-export function useRequireExec(active = true) {
+export function isEventCreateSegment(segments: string[]): boolean {
+  return (
+    (segments[0] === 'event' && segments[1] === 'new') ||
+    (segments[0] === 'event' && segments[1] === 'edit')
+  );
+}
+
+export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
   const { session, ready } = useAuth();
   const router = useRouter();
   const userId = session?.user.id;
-  const [execId, setExecId] = useState<string | null>(null);
+  const rolesKey = roles.join(',');
+  const [allowedId, setAllowedId] = useState<string | null>(null);
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
 
   useEffect(() => {
@@ -22,6 +33,7 @@ export function useRequireExec(active = true) {
       return;
     }
 
+    const allowedRoles = rolesKey.split(',');
     let cancelled = false;
 
     supabase
@@ -33,17 +45,21 @@ export function useRequireExec(active = true) {
         if (cancelled) {
           return;
         }
-        setExecId(!error && data?.role === 'exec' ? userId : null);
+        setAllowedId(
+          !error && data?.role && allowedRoles.includes(data.role)
+            ? userId
+            : null
+        );
         setLoadedFor(userId);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [rolesKey, userId]);
 
   const checking = !ready || (!!userId && loadedFor !== userId);
-  const allowed = !!userId && execId === userId;
+  const allowed = !!userId && allowedId === userId;
 
   useEffect(() => {
     if (!active || checking || allowed) {

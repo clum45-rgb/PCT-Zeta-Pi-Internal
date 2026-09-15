@@ -52,7 +52,8 @@
         {
           "photosPermission": "Allow PCT Chapter App to update your profile photo."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,
