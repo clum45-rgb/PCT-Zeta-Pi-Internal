@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Event } from '../../types';
 import { formatEventDateLabel } from '../../lib/dates';
+import { formatDressCode } from '../../lib/dress-code';
 import { colors, radii, type } from '../../lib/theme';
 import { TagChip } from './tag-chip';
 
@@ -17,6 +18,8 @@ export function TimelineEvent({
   isNext = false,
   onPress,
 }: TimelineEventProps) {
+  const attire = formatDressCode(event.dress_code);
+
   return (
     <View style={styles.row}>
       <View style={styles.gutter}>
@@ -33,9 +36,7 @@ export function TimelineEvent({
             </Text>
           ) : null}
           <View style={styles.chips}>
-            {event.dress_code ? (
-              <TagChip icon="shirt" label={event.dress_code} outlined />
-            ) : null}
+            {attire ? <TagChip icon="shirt" label={attire} outlined /> : null}
             {event.location ? (
               <TagChip icon="map-pin" label={event.location} outlined />
             ) : null}

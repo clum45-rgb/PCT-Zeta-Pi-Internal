@@ -54,7 +54,7 @@ export default function DashboardScreen() {
           }
         />
         <View style={styles.week}>
-          <Text style={styles.sectionLabel}>THIS WEEK</Text>
+          <Text style={styles.sectionLabel}>Coming Up</Text>
           {loading ? <Text style={styles.muted}>Loading events…</Text> : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           {!loading && !error && weekEvents.length === 0 ? (

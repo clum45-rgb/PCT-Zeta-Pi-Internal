@@ -4,6 +4,7 @@ import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { Event } from '../../types';
 import { formatDateTimeLocation } from '../../lib/dates';
+import { formatDressCode } from '../../lib/dress-code';
 import { colors, radii, spacing } from '../../lib/theme';
 
 type EventDetailsHeaderProps = {
@@ -22,6 +23,7 @@ export function EventDetailsHeader({
   onDelete,
 }: EventDetailsHeaderProps) {
   const insets = useSafeAreaInsets();
+  const attire = formatDressCode(event.dress_code);
 
   return (
     <View style={[styles.banner, { paddingTop: insets.top + 8 }]}>
@@ -59,14 +61,14 @@ export function EventDetailsHeader({
       <Text style={styles.title}>{event.title}</Text>
       <Text style={styles.meta}>{formatDateTimeLocation(event)}</Text>
       <View style={styles.metaRow}>
-        {event.dress_code ? (
+        {attire ? (
           <View style={styles.metaItem}>
             <Ionicons
               color="rgba(255,255,255,0.72)"
               name="shirt-outline"
               size={14}
             />
-            <Text style={styles.attireText}>{event.dress_code}</Text>
+            <Text style={styles.attireText}>{attire}</Text>
           </View>
         ) : null}
         <View style={styles.metaItem}>

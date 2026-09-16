@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { Event } from '../../types';
 import { formatDateTimeLocation } from '../../lib/dates';
+import { formatDressCode } from '../../lib/dress-code';
 import { cardShadow, colors, radii, spacing, type } from '../../lib/theme';
 import { TagChip } from './tag-chip';
 
@@ -11,6 +12,8 @@ type NextEventCardProps = {
 };
 
 export function NextEventCard({ event, onSeeDetails }: NextEventCardProps) {
+  const attire = formatDressCode(event?.dress_code ?? null);
+
   if (!event) {
     return (
       <View style={styles.card}>
@@ -26,9 +29,7 @@ export function NextEventCard({ event, onSeeDetails }: NextEventCardProps) {
       <Text style={styles.title}>{event.title}</Text>
       <Text style={styles.meta}>{formatDateTimeLocation(event)}</Text>
       <View style={styles.chips}>
-        {event.dress_code ? (
-          <TagChip icon="shirt" label={event.dress_code} />
-        ) : null}
+        {attire ? <TagChip icon="shirt" label={attire} /> : null}
         {event.location ? (
           <TagChip icon="map-pin" label={event.location} />
         ) : null}

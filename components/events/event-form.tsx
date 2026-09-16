@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { DressCode, Event, EventWriteInput } from '../../types';
+import { toDressCode } from '../../lib/dress-code';
 import {
   parseEventDate,
   parseEventTime,
@@ -25,12 +26,6 @@ import { EventDateTimeFields } from './event-datetime-fields';
 import { EventFormNav } from './event-form-nav';
 
 const THUMB_TRAVEL = 20;
-
-function isDressCode(value: string | null): value is DressCode {
-  return (
-    value === 'Casual' || value === 'Bus. casual' || value === 'Bus. formal'
-  );
-}
 
 function AttendanceToggle({
   value,
@@ -115,10 +110,9 @@ export function EventForm({
     event ? parseEventTime(event.event_date, event.start_time) : null
   );
   const [location, setLocation] = useState(event?.location ?? '');
-  const [dressCode, setDressCode] = useState<DressCode | null>(() => {
-    const value = event?.dress_code ?? null;
-    return isDressCode(value) ? value : null;
-  });
+  const [dressCode, setDressCode] = useState<DressCode | null>(() =>
+    toDressCode(event?.dress_code ?? null)
+  );
   const [mandatory, setMandatory] = useState(event?.is_mandatory ?? true);
 
   const titleTrimmed = eventTitle.trim();

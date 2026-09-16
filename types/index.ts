@@ -12,7 +12,7 @@ export type User = {
   created_at: string;
 };
 
-export type DressCode = 'Casual' | 'Bus. casual' | 'Bus. formal';
+export type DressCode = 'Casual' | 'Business Casual' | 'Business Formal';
 
 export type Event = {
   id: string;

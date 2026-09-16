@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, type } from '../../lib/theme';
+import { DiscardChangesModal } from '../ui';
 
 type EventFormNavProps = {
   title: string;
@@ -18,13 +20,14 @@ export function EventFormNav({
   onAction,
 }: EventFormNavProps) {
   const insets = useSafeAreaInsets();
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
 
   return (
     <View style={[styles.bar, { paddingTop: insets.top + 8 }]}>
       <Pressable
         accessibilityLabel="Cancel"
         hitSlop={8}
-        onPress={onCancel}
+        onPress={() => setConfirmDiscard(true)}
         style={styles.side}
       >
         <Text style={styles.cancel}>Cancel</Text>
@@ -43,6 +46,14 @@ export function EventFormNav({
           {actionLabel}
         </Text>
       </Pressable>
+      <DiscardChangesModal
+        onDiscard={() => {
+          setConfirmDiscard(false);
+          onCancel();
+        }}
+        onKeep={() => setConfirmDiscard(false)}
+        visible={confirmDiscard}
+      />
     </View>
   );
 }

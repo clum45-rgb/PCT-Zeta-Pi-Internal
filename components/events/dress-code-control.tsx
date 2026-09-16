@@ -4,8 +4,8 @@ import { colors, radii } from '../../lib/theme';
 
 const SEGMENTS: { value: DressCode; label: string }[] = [
   { value: 'Casual', label: 'Casual' },
-  { value: 'Bus. casual', label: 'Bus. casual' },
-  { value: 'Bus. formal', label: 'Bus. formal' },
+  { value: 'Business Casual', label: 'Business Casual' },
+  { value: 'Business Formal', label: 'Business Formal' },
 ];
 
 type DressCodeControlProps = {
@@ -31,6 +31,7 @@ export function DressCodeControl({
             style={[styles.segment, selected ? styles.segmentSelected : null]}
           >
             <Text
+              numberOfLines={2}
               style={[styles.label, selected ? styles.labelSelected : null]}
             >
               {item.label}
@@ -60,8 +61,10 @@ const styles = StyleSheet.create({
   },
   label: {
     color: colors.textSecondary,
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '500',
+    paddingHorizontal: 2,
+    textAlign: 'center',
   },
   labelSelected: {
     color: colors.textOnPurple,

@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import type { Event } from '../../types';
 import { formatDayName } from '../../lib/dates';
+import { formatDressCode } from '../../lib/dress-code';
 import { colors, type } from '../../lib/theme';
 
 type WeekEventRowProps = {
@@ -10,7 +11,8 @@ type WeekEventRowProps = {
 };
 
 export function WeekEventRow({ event, onPress }: WeekEventRowProps) {
-  const dress = event.dress_code ? ` · ${event.dress_code}` : '';
+  const dressLabel = formatDressCode(event.dress_code);
+  const dress = dressLabel ? ` · ${dressLabel}` : '';
 
   return (
     <Pressable onPress={onPress} style={styles.row}>
