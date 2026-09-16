@@ -98,3 +98,16 @@ export async function upsertEventRsvp(
 
   return { data: data ? memberFromRow(data) : null, error: null };
 }
+
+export async function deleteEventRsvp(
+  eventId: string,
+  userId: string
+): Promise<{ error: string | null }> {
+  const { error } = await supabase
+    .from('rsvps')
+    .delete()
+    .eq('event_id', eventId)
+    .eq('user_id', userId);
+
+  return { error: error?.message ?? null };
+}

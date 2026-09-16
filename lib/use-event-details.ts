@@ -3,7 +3,7 @@ import { useFocusEffect } from 'expo-router';
 import type { Event, RsvpMember, RsvpStatus } from '../types';
 import { useAuth } from './auth-context';
 import { fetchEventById } from './events';
-import { fetchEventRsvps, upsertEventRsvp } from './rsvps';
+import { deleteEventRsvp, fetchEventRsvps, upsertEventRsvp } from './rsvps';
 import { useProfile } from './use-profile';
 
 function sortMembers(members: RsvpMember[]): RsvpMember[] {
@@ -125,6 +125,28 @@ export function useEventDetails(eventId: string | undefined) {
     return true;
   }
 
+  async function clearStatus(): Promise<boolean> {
+    if (!eventId || !userId || saving || !ownRsvp) {
+      return false;
+    }
+
+    const previous = rsvps;
+    setSaving(true);
+    setError(null);
+    setRsvps((current) => current.filter((row) => row.user_id !== userId));
+
+    const result = await deleteEventRsvp(eventId, userId);
+    setSaving(false);
+
+    if (result.error) {
+      setRsvps(previous);
+      setError(result.error);
+      return false;
+    }
+
+    return true;
+  }
+
   return {
     event,
     rsvps,
@@ -134,5 +156,6 @@ export function useEventDetails(eventId: string | undefined) {
     error,
     saving,
     setStatus,
+    clearStatus,
   };
 }

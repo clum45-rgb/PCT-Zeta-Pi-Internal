@@ -26,7 +26,8 @@ export default function OverviewScreen() {
     <View style={styles.screen}>
       <StatusBar style="light" />
       <BrandHeader
-        subtitle={`Attendance · ${currentQuarterLabel()}`}
+        // subtitle={`Attendance · ${currentQuarterLabel()}`}
+        subtitle="Exec only view"
         title="Overview"
       />
       <View style={styles.controls}>

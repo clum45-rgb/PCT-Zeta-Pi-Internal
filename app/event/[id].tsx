@@ -34,6 +34,7 @@ export default function EventDetailsScreen() {
     error,
     saving,
     setStatus,
+    clearStatus,
   } = useEventDetails(id);
   const [reasonStatus, setReasonStatus] = useState<Extract<
     RsvpStatus,
@@ -44,6 +45,12 @@ export default function EventDetailsScreen() {
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
   function handleRsvpChange(status: RsvpStatus) {
+    if (status === ownStatus) {
+      setReasonStatus(null);
+      clearStatus();
+      return;
+    }
+
     if (status === 'late' || status === 'not_going') {
       setReasonStatus(status);
       return;
