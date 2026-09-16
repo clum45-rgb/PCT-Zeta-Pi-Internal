@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
   delete: {
-    color: colors.destructiveBg,
+    color: colors.destructiveAction,
     fontSize: 15,
     fontWeight: '500',
   },

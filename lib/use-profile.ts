@@ -138,5 +138,6 @@ export function useProfile() {
     role: user?.role ?? 'active',
     isExec: user?.role === 'exec',
     canCreateEvents: user?.role === 'exec' || user?.role === 'leadership',
+    canManageTasks: user?.role === 'exec' || user?.role === 'leadership',
   };
 }

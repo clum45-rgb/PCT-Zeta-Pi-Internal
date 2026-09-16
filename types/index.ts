@@ -102,3 +102,35 @@ export type CheckInPayload = {
   eventId: string;
   expiresAt: number;
 };
+
+export type Task = {
+  id: string;
+  title: string;
+  description: string | null;
+  due_date: string;
+  created_by: string | null;
+  created_at: string;
+};
+
+export type TaskWriteInput = {
+  title: string;
+  description: string | null;
+  due_date: string;
+};
+
+export type NewTaskInput = TaskWriteInput & {
+  created_by: string;
+};
+
+export type TaskCompletion = {
+  id: string;
+  task_id: string;
+  user_id: string;
+  completed_at: string;
+};
+
+export type TaskItem = Task & {
+  completion: TaskCompletion | null;
+};
+
+export type DueUrgency = 'urgent' | 'soon' | 'later';

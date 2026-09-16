@@ -35,6 +35,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="tasks"
+        options={{
+          title: 'Tasks',
+          tabBarIcon: ({ color, size }) => (
+            <Feather color={color} name="check-square" size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="overview"
         options={{
           title: 'Overview',

@@ -1,4 +1,4 @@
-import type { Event } from '../types';
+import type { DueUrgency, Event } from '../types';
 
 export function startOfToday(): string {
   const now = new Date();
@@ -138,6 +138,32 @@ export function formatShortDate(eventDate: string): string {
     month: 'short',
     day: 'numeric',
   });
+}
+
+export function formatDueDate(dueDate: string): {
+  label: string;
+  urgency: DueUrgency;
+} {
+  const today = parseEventDate(startOfToday());
+  const due = parseEventDate(dueDate);
+  const diffDays = Math.round(
+    (due.getTime() - today.getTime()) / (1000 * 60 * 60 * 24)
+  );
+  const monthDay = formatShortDate(dueDate);
+
+  if (diffDays < 0) {
+    return { label: 'Overdue', urgency: 'urgent' };
+  }
+  if (diffDays === 0) {
+    return { label: 'Due today', urgency: 'urgent' };
+  }
+  if (diffDays === 1) {
+    return { label: 'Due tomorrow', urgency: 'urgent' };
+  }
+  if (diffDays <= 5) {
+    return { label: `Due ${monthDay}`, urgency: 'soon' };
+  }
+  return { label: `Due ${monthDay}`, urgency: 'later' };
 }
 
 export function formatPickerDate(date: Date): string {

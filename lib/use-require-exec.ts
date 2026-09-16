@@ -20,6 +20,13 @@ export function isEventCreateSegment(segments: string[]): boolean {
   );
 }
 
+export function isTaskCreateSegment(segments: string[]): boolean {
+  return (
+    (segments[0] === 'task' && segments[1] === 'new') ||
+    (segments[0] === 'task' && segments[1] === 'edit')
+  );
+}
+
 export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
   const { session, ready } = useAuth();
   const router = useRouter();

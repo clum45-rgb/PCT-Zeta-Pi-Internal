@@ -2,17 +2,25 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { NextEventCard, WeekEventRow } from '../../components/events';
+import { TaskCard } from '../../components/tasks';
 import { Avatar, BrandHeader } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { timeOfDayGreeting } from '../../lib/dates';
 import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
+import { useTasks } from '../../lib/use-tasks';
 import { useUpcomingEvents } from '../../lib/use-upcoming-events';
 
 export default function DashboardScreen() {
   const { session, ready } = useAuth();
   const { firstName, initials, avatarUrl } = useProfile();
   const { nextEvent, weekEvents, error, loading } = useUpcomingEvents();
+  const {
+    incomplete: dueTasks,
+    error: tasksError,
+    loading: tasksLoading,
+    toggleComplete,
+  } = useTasks(session?.user.id);
   const router = useRouter();
 
   if (!ready || !session) {
@@ -65,6 +73,30 @@ export default function DashboardScreen() {
             />
           ))}
         </View>
+        <View style={styles.tasks}>
+          <Text style={styles.sectionLabel}>TASKS</Text>
+          {tasksLoading ? (
+            <Text style={styles.muted}>Loading tasks…</Text>
+          ) : null}
+          {tasksError ? <Text style={styles.error}>{tasksError}</Text> : null}
+          {!tasksLoading && !tasksError && dueTasks.length === 0 ? (
+            <Text style={styles.muted}>No due tasks.</Text>
+          ) : null}
+          {dueTasks.map((task) => (
+            <View key={task.id} style={styles.taskWrap}>
+              <TaskCard
+                onPress={(item) =>
+                  router.push({
+                    pathname: '/task/[id]',
+                    params: { id: item.id },
+                  })
+                }
+                onToggle={toggleComplete}
+                task={task}
+              />
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -81,6 +113,13 @@ const styles = StyleSheet.create({
   week: {
     paddingHorizontal: 20,
     paddingTop: 28,
+  },
+  tasks: {
+    paddingHorizontal: 20,
+    paddingTop: 28,
+  },
+  taskWrap: {
+    marginBottom: 10,
   },
   sectionLabel: {
     color: colors.textMuted,

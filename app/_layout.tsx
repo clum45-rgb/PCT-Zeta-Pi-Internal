@@ -5,6 +5,7 @@ import { colors } from '../lib/theme';
 import {
   isEventCreateSegment,
   isOverviewSegment,
+  isTaskCreateSegment,
   useRequireExec,
 } from '../lib/use-require-exec';
 
@@ -16,6 +17,7 @@ function RootStack() {
   const path = segments as string[];
   useRequireExec(isOverviewSegment(path));
   useRequireExec(isEventCreateSegment(path), ['exec', 'leadership']);
+  useRequireExec(isTaskCreateSegment(path), ['exec', 'leadership']);
 
   useEffect(() => {
     if (!ready) {
@@ -49,6 +51,9 @@ function RootStack() {
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="event/new" options={{ headerShown: false }} />
       <Stack.Screen name="event/edit/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
+      <Stack.Screen name="task/new" options={{ headerShown: false }} />
+      <Stack.Screen name="task/edit/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="overview/[userId]" options={{ headerShown: false }} />
       <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
       <Stack.Screen

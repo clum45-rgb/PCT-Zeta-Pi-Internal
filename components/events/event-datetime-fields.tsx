@@ -18,14 +18,18 @@ type PickerMode = 'date' | 'time';
 
 type EventDateTimeFieldsProps = {
   date: Date | null;
-  time: Date | null;
+  time?: Date | null;
+  showTime?: boolean;
+  dateLabel?: string;
   onChangeDate: (date: Date) => void;
-  onChangeTime: (time: Date) => void;
+  onChangeTime?: (time: Date) => void;
 };
 
 export function EventDateTimeFields({
   date,
-  time,
+  time = null,
+  showTime = true,
+  dateLabel = 'Date',
   onChangeDate,
   onChangeTime,
 }: EventDateTimeFieldsProps) {
@@ -39,7 +43,7 @@ export function EventDateTimeFields({
       onChangeDate(now);
     }
     if (next === 'time' && !time) {
-      onChangeTime(now);
+      onChangeTime?.(now);
     }
     setMode(next);
   }
@@ -59,14 +63,14 @@ export function EventDateTimeFields({
     if (mode === 'date') {
       onChangeDate(selected);
     } else {
-      onChangeTime(selected);
+      onChangeTime?.(selected);
     }
   }
 
   return (
     <View style={styles.row}>
-      <View style={styles.half}>
-        <Text style={styles.label}>Date</Text>
+      <View style={showTime ? styles.half : styles.full}>
+        <Text style={styles.label}>{dateLabel}</Text>
         <Pressable
           accessibilityLabel="Choose date"
           onPress={() => openPicker('date')}
@@ -81,22 +85,24 @@ export function EventDateTimeFields({
           <Feather color={colors.textMuted} name="calendar" size={16} />
         </Pressable>
       </View>
-      <View style={styles.half}>
-        <Text style={styles.label}>Time</Text>
-        <Pressable
-          accessibilityLabel="Choose time"
-          onPress={() => openPicker('time')}
-          style={styles.field}
-        >
-          <Text
-            style={time ? styles.value : styles.placeholder}
-            numberOfLines={1}
+      {showTime ? (
+        <View style={styles.half}>
+          <Text style={styles.label}>Time</Text>
+          <Pressable
+            accessibilityLabel="Choose time"
+            onPress={() => openPicker('time')}
+            style={styles.field}
           >
-            {time ? formatPickerTime(time) : 'Select time'}
-          </Text>
-          <Feather color={colors.textMuted} name="clock" size={16} />
-        </Pressable>
-      </View>
+            <Text
+              style={time ? styles.value : styles.placeholder}
+              numberOfLines={1}
+            >
+              {time ? formatPickerTime(time) : 'Select time'}
+            </Text>
+            <Feather color={colors.textMuted} name="clock" size={16} />
+          </Pressable>
+        </View>
+      ) : null}
       {mode && Platform.OS === 'android' ? (
         <DateTimePicker
           mode={mode}
@@ -140,6 +146,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   half: {
+    flex: 1,
+  },
+  full: {
     flex: 1,
   },
   label: {

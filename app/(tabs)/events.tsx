@@ -41,6 +41,7 @@ export default function EventsTimelineScreen() {
             </Pressable>
           ) : null
         }
+        subtitle="See what's next"
         title="Events"
       />
       <View style={styles.toggleWrap}>

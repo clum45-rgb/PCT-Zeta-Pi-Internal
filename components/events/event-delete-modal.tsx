@@ -3,6 +3,7 @@ import { colors, radii, type } from '../../lib/theme';
 
 type EventDeleteModalProps = {
   title: string;
+  heading?: string;
   visible: boolean;
   deleting: boolean;
   onCancel: () => void;
@@ -11,6 +12,7 @@ type EventDeleteModalProps = {
 
 export function EventDeleteModal({
   title,
+  heading = 'Delete event',
   visible,
   deleting,
   onCancel,
@@ -26,7 +28,7 @@ export function EventDeleteModal({
       <View style={styles.overlay}>
         <Pressable onPress={onCancel} style={styles.backdrop} />
         <View style={styles.card}>
-          <Text style={styles.heading}>Delete event</Text>
+          <Text style={styles.heading}>{heading}</Text>
           <Text style={styles.body}>
             Delete “{title}”? This cannot be undone.
           </Text>
@@ -104,7 +106,7 @@ const styles = StyleSheet.create({
   },
   delete: {
     alignItems: 'center',
-    backgroundColor: colors.destructive,
+    backgroundColor: colors.destructiveAction,
     borderRadius: radii.button,
     flex: 1,
     paddingVertical: 12,
