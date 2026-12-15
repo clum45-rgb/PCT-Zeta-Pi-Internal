@@ -1,55 +1,73 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import QRCode from 'react-native-qrcode-svg';
 import { useAuth } from '../lib/auth-context';
+import { buildCheckInPayload } from '../lib/check-in';
 import { colors, radii, spacing, type } from '../lib/theme';
 
 export default function QrCheckIn() {
   const { session, ready } = useAuth();
-  const { eventId } = useLocalSearchParams<{ eventId?: string }>();
+  const { eventId: eventIdParam } = useLocalSearchParams<{
+    eventId?: string | string[];
+  }>();
+  const eventId = Array.isArray(eventIdParam) ? eventIdParam[0] : eventIdParam;
   const [permission, requestPermission] = useCameraPermissions();
   const [status, setStatus] = useState<string | null>(null);
+  const payload = useMemo(
+    () => (eventId ? buildCheckInPayload(eventId) : null),
+    [eventId]
+  );
 
   if (!ready || !session) {
     return null;
   }
 
-  if (!permission) {
-    return <View style={styles.screen} />;
-  }
-
-  if (!permission.granted) {
-    return (
-      <View style={styles.screen}>
-        <Ionicons color={colors.goldAccent} name="qr-code-outline" size={40} />
-        <Text style={styles.title}>QR check-in</Text>
-        <Text style={styles.muted}>
-          Camera access is required to scan a check-in code.
-        </Text>
-        <Text onPress={requestPermission} style={styles.link}>
-          Grant camera permission
-        </Text>
-      </View>
-    );
-  }
-
   return (
     <View style={styles.screen}>
       <Text style={styles.title}>QR check-in</Text>
-      {eventId ? (
-        <Text style={styles.muted}>Event {eventId}</Text>
+      {payload ? (
+        <View style={styles.codeCard}>
+          <QRCode
+            backgroundColor={colors.surfaceCard}
+            color={colors.purplePrimary}
+            quietZone={8}
+            size={200}
+            value={payload}
+          />
+        </View>
       ) : (
-        <Text style={styles.muted}>Scan the event QR code.</Text>
+        <Text style={styles.muted}>
+          Open check-in from an event to show its code.
+        </Text>
       )}
-      <CameraView
-        barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
-        onBarcodeScanned={() => {
-          setStatus('Check-in is not connected yet.');
-        }}
-        style={styles.camera}
-      />
+      {!permission ? <View style={styles.camera} /> : null}
+      {permission && !permission.granted ? (
+        <View style={styles.permission}>
+          <Ionicons
+            color={colors.goldAccent}
+            name="qr-code-outline"
+            size={28}
+          />
+          <Text style={styles.muted}>
+            Camera access is required to scan a check-in code.
+          </Text>
+          <Text onPress={requestPermission} style={styles.link}>
+            Grant camera permission
+          </Text>
+        </View>
+      ) : null}
+      {permission?.granted ? (
+        <CameraView
+          barcodeScannerSettings={{ barcodeTypes: ['qr'] }}
+          onBarcodeScanned={() => {
+            setStatus('Check-in is not connected yet.');
+          }}
+          style={styles.camera}
+        />
+      ) : null}
       {status ? <Text style={styles.status}>{status}</Text> : null}
     </View>
   );
@@ -64,12 +82,29 @@ const styles = StyleSheet.create({
   title: {
     color: colors.textOnPurple,
     ...type.screenTitle,
-    marginBottom: 8,
+    marginBottom: 16,
+  },
+  codeCard: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: colors.surfaceCard,
+    borderRadius: radii.card,
+    marginBottom: 16,
+    padding: spacing.card,
+  },
+  codeHint: {
+    color: colors.textSecondary,
+    ...type.meta,
+    marginTop: 12,
+    textAlign: 'center',
   },
   muted: {
     color: 'rgba(255,255,255,0.72)',
     ...type.body,
     marginBottom: 16,
+  },
+  permission: {
+    gap: 8,
   },
   link: {
     color: colors.goldAccent,
