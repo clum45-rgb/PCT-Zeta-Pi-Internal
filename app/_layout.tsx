@@ -47,7 +47,7 @@ function RootStack() {
         }}
       />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="check-in" options={{ title: 'QR check-in' }} />
+      <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="event/new" options={{ headerShown: false }} />
       <Stack.Screen name="event/edit/[id]" options={{ headerShown: false }} />
