@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { colors, radii, type } from '../lib/theme';
 import { ensureUserProfile } from '../lib/users';
 
 export default function SignupScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [accessKey, setAccessKey] = useState('');
@@ -91,6 +93,16 @@ export default function SignupScreen() {
           {busy ? 'Please wait…' : 'Create account'}
         </Text>
       </Pressable>
+      <Text style={styles.loginPrompt}>
+        Already have an account?{' '}
+        <Text
+          accessibilityRole="link"
+          onPress={() => router.replace('/login')}
+          style={styles.loginLink}
+        >
+          Log In
+        </Text>
+      </Text>
     </View>
   );
 }
@@ -135,5 +147,15 @@ const styles = StyleSheet.create({
   buttonText: {
     color: colors.textOnPurple,
     fontWeight: '500',
+  },
+  loginPrompt: {
+    color: colors.textSecondary,
+    ...type.body,
+    textAlign: 'center',
+  },
+  loginLink: {
+    color: colors.purplePrimary,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
   },
 });
