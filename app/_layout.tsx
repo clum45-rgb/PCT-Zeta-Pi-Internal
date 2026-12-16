@@ -18,8 +18,8 @@ function RootStack() {
   const onAuthScreen = onLogin || onSignup;
   const path = segments as string[];
   useRequireExec(isOverviewSegment(path));
-  useRequireExec(isEventCreateSegment(path), ['exec', 'leadership']);
-  useRequireExec(isTaskCreateSegment(path), ['exec', 'leadership']);
+  useRequireExec(isEventCreateSegment(path), ['exec', 'leadership', 'admin']);
+  useRequireExec(isTaskCreateSegment(path), ['exec', 'leadership', 'admin']);
 
   useEffect(() => {
     if (!ready) {

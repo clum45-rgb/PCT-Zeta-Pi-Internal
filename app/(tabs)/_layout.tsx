@@ -4,8 +4,9 @@ import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
 
 export default function TabsLayout() {
-  const { isExec, loading } = useProfile();
+  const { isAdmin, isExec, loading } = useProfile();
   const showOverview = !loading && isExec;
+  const showAdmin = !loading && isAdmin;
 
   return (
     <Tabs
@@ -50,6 +51,16 @@ export default function TabsLayout() {
           href: showOverview ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Feather color={color} name="bar-chart-2" size={size} />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="admin"
+        options={{
+          title: 'Admin',
+          href: showAdmin ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Feather color={color} name="shield" size={size} />
           ),
         }}
       />

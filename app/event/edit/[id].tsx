@@ -9,7 +9,7 @@ import { useRequireExec } from '../../../lib/use-require-exec';
 import type { Event, EventWriteInput } from '../../../types';
 
 export default function EditEventScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership']);
+  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [event, setEvent] = useState<Event | null>(null);

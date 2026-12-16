@@ -2,16 +2,18 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { UserRole } from '../../types';
 import { colors, radii, type } from '../../lib/theme';
 
-const ROLES: { role: UserRole; label: string }[] = [
+type AssignableRole = Exclude<UserRole, 'admin'>;
+
+const ROLES: { role: AssignableRole; label: string }[] = [
   { role: 'active', label: 'Active' },
   { role: 'leadership', label: 'Leadership' },
   { role: 'exec', label: 'Exec' },
 ];
 
 type RoleControlProps = {
-  value: UserRole;
+  value: AssignableRole;
   disabled?: boolean;
-  onChange: (role: UserRole) => void;
+  onChange: (role: AssignableRole) => void;
 };
 
 export function RoleControl({

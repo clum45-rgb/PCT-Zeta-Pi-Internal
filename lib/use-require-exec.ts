@@ -4,7 +4,7 @@ import type { UserRole } from '../types';
 import { useAuth } from './auth-context';
 import { supabase } from './supabase';
 
-const EXEC_ONLY: UserRole[] = ['exec'];
+const EXEC_ONLY: UserRole[] = ['exec', 'admin'];
 
 export function isOverviewSegment(segments: string[]): boolean {
   return (

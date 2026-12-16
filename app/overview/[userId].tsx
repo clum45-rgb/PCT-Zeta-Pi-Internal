@@ -74,11 +74,13 @@ export default function MemberAttendanceScreen() {
         />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <View style={styles.body}>
-          <RoleControl
-            disabled={savingRole}
-            onChange={setRole}
-            value={member.role}
-          />
+          {member.role === 'admin' ? null : (
+            <RoleControl
+              disabled={savingRole}
+              onChange={setRole}
+              value={member.role}
+            />
+          )}
           <AttendanceSection
             accent="absent"
             onToggle={toggleExcused}

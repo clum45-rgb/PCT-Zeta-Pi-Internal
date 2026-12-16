@@ -9,10 +9,16 @@ const ROLE_LABELS: Record<UserRole, string> = {
   active: 'Active',
   leadership: 'Leadership',
   exec: 'Exec',
+  admin: 'Admin',
 };
 
 function isUserRole(value: string): value is UserRole {
-  return value === 'active' || value === 'leadership' || value === 'exec';
+  return (
+    value === 'active' ||
+    value === 'leadership' ||
+    value === 'exec' ||
+    value === 'admin'
+  );
 }
 
 export function formatRole(role: UserRole): string {
@@ -136,8 +142,15 @@ export function useProfile() {
     initials: initialsFromNames(firstName, lastName),
     avatarUrl: user?.avatar_url ?? null,
     role: user?.role ?? 'active',
-    isExec: user?.role === 'exec',
-    canCreateEvents: user?.role === 'exec' || user?.role === 'leadership',
-    canManageTasks: user?.role === 'exec' || user?.role === 'leadership',
+    isExec: user?.role === 'exec' || user?.role === 'admin',
+    isAdmin: user?.role === 'admin',
+    canCreateEvents:
+      user?.role === 'exec' ||
+      user?.role === 'leadership' ||
+      user?.role === 'admin',
+    canManageTasks:
+      user?.role === 'exec' ||
+      user?.role === 'leadership' ||
+      user?.role === 'admin',
   };
 }

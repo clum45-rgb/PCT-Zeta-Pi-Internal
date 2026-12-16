@@ -81,29 +81,35 @@ export async function setUserRole(
   userId: string,
   role: UserRole
 ): Promise<string | null> {
-  if (role !== 'exec') {
-    const { data: current, error: currentError } = await supabase
+  if (role === 'admin') {
+    return 'Only the database can change the admin role.';
+  }
+
+  const { data: current, error: currentError } = await supabase
+    .from('users')
+    .select('role')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (currentError) {
+    return currentError.message;
+  }
+
+  if (current?.role === 'admin') {
+    return 'Only the database can change the admin role.';
+  }
+
+  if (role !== 'exec' && current?.role === 'exec') {
+    const { count, error: countError } = await supabase
       .from('users')
-      .select('role')
-      .eq('id', userId)
-      .maybeSingle();
+      .select('id', { count: 'exact', head: true })
+      .eq('role', 'exec');
 
-    if (currentError) {
-      return currentError.message;
+    if (countError) {
+      return countError.message;
     }
-
-    if (current?.role === 'exec') {
-      const { count, error: countError } = await supabase
-        .from('users')
-        .select('id', { count: 'exact', head: true })
-        .eq('role', 'exec');
-
-      if (countError) {
-        return countError.message;
-      }
-      if ((count ?? 0) <= 1) {
-        return 'The chapter needs at least one exec.';
-      }
+    if ((count ?? 0) <= 1) {
+      return 'The chapter needs at least one exec.';
     }
   }
 
@@ -118,7 +124,7 @@ export async function setUserRole(
     return error.message;
   }
   if (!data || data.role !== role) {
-    return 'Only exec members can change roles.';
+    return 'Only an exec or admin can change roles.';
   }
   return null;
 }

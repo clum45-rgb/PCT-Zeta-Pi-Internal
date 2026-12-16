@@ -3,11 +3,15 @@ import type {
   MemberAttendanceSummary,
   UserRole,
 } from '../types';
-import { isInCurrentQuarter } from './dates';
 import { supabase } from './supabase';
 
 function isUserRole(value: string): value is UserRole {
-  return value === 'active' || value === 'leadership' || value === 'exec';
+  return (
+    value === 'active' ||
+    value === 'leadership' ||
+    value === 'exec' ||
+    value === 'admin'
+  );
 }
 
 type EventEmbed = {
@@ -49,9 +53,6 @@ function toRecord(row: RsvpRow): AttendanceRecord | null {
   }
 
   const event = eventFromEmbed(row.events);
-  if (!isInCurrentQuarter(event.event_date)) {
-    return null;
-  }
 
   return {
     id: row.id,

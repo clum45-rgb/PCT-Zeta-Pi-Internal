@@ -10,7 +10,7 @@ import { useRequireExec } from '../../../lib/use-require-exec';
 import type { Task, TaskWriteInput } from '../../../types';
 
 export default function EditTaskScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership']);
+  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
   const { session } = useAuth();
   const userId = session?.user.id;
   const { id } = useLocalSearchParams<{ id: string }>();

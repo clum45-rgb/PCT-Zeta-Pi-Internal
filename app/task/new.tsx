@@ -8,7 +8,7 @@ import { useRequireExec } from '../../lib/use-require-exec';
 import type { TaskWriteInput } from '../../types';
 
 export default function NewTaskScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership']);
+  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
   const { session, ready } = useAuth();
   const userId = session?.user.id;
   const router = useRouter();
