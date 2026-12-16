@@ -69,6 +69,7 @@ export default function SignupScreen() {
         keyboardType="email-address"
         onChangeText={setEmail}
         placeholder={`netid@${ALLOWED_EMAIL_DOMAIN}`}
+        placeholderTextColor={colors.textMuted}
         style={styles.input}
         value={email}
       />
@@ -76,6 +77,7 @@ export default function SignupScreen() {
         autoCapitalize="none"
         onChangeText={setPassword}
         placeholder="Password"
+        placeholderTextColor={colors.textMuted}
         secureTextEntry
         style={styles.input}
         value={password}
@@ -84,6 +86,7 @@ export default function SignupScreen() {
         autoCapitalize="none"
         onChangeText={setAccessKey}
         placeholder="Access key (optional)"
+        placeholderTextColor={colors.textMuted}
         style={styles.input}
         value={accessKey}
       />

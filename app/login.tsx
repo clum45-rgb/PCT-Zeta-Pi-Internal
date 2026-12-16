@@ -64,6 +64,7 @@ export default function LoginScreen() {
         keyboardType="email-address"
         onChangeText={setEmail}
         placeholder={`netid@${ALLOWED_EMAIL_DOMAIN}`}
+        placeholderTextColor={colors.textMuted}
         style={styles.input}
         value={email}
       />
@@ -71,6 +72,7 @@ export default function LoginScreen() {
         autoCapitalize="none"
         onChangeText={setPassword}
         placeholder="Password"
+        placeholderTextColor={colors.textMuted}
         secureTextEntry
         style={styles.input}
         value={password}
