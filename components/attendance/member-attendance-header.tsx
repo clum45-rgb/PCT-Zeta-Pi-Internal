@@ -6,6 +6,7 @@ import { Avatar } from '../ui/avatar';
 
 type MemberAttendanceHeaderProps = {
   name: string;
+  role: string;
   committee: string;
   initials: string;
   imageUri?: string | null;
@@ -14,6 +15,7 @@ type MemberAttendanceHeaderProps = {
 
 export function MemberAttendanceHeader({
   name,
+  role,
   committee,
   initials,
   imageUri,
@@ -40,6 +42,9 @@ export function MemberAttendanceHeader({
         <View style={styles.copy}>
           <Text numberOfLines={1} style={styles.name}>
             {name}
+          </Text>
+          <Text numberOfLines={1} style={styles.role}>
+            {role}
           </Text>
           <Text numberOfLines={1} style={styles.committee}>
             {committee}
@@ -85,6 +90,12 @@ const styles = StyleSheet.create({
     color: colors.textOnPurple,
     fontSize: 18,
     fontWeight: '500',
+  },
+  role: {
+    color: colors.textOnPurple,
+    fontSize: 13,
+    fontWeight: '500',
+    marginTop: 4,
   },
   committee: {
     color: 'rgba(255,255,255,0.72)',

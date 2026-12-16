@@ -5,18 +5,29 @@ import {
   AttendanceSection,
   AttendanceStatStrip,
   MemberAttendanceHeader,
+  RoleControl,
 } from '../../components/attendance';
 import { displayName, initialsFromNames } from '../../lib/dates';
 import { useMemberAttendance } from '../../lib/use-member-attendance';
 import { useRequireExec } from '../../lib/use-require-exec';
 import { colors, spacing, type } from '../../lib/theme';
+import { formatRole } from '../../lib/use-profile';
 
 export default function MemberAttendanceScreen() {
   const { allowed, checking } = useRequireExec(true);
   const { userId } = useLocalSearchParams<{ userId: string }>();
   const router = useRouter();
-  const { member, absences, lates, loading, error, savingId, toggleExcused } =
-    useMemberAttendance(userId);
+  const {
+    member,
+    absences,
+    lates,
+    loading,
+    error,
+    savingId,
+    savingRole,
+    toggleExcused,
+    setRole,
+  } = useMemberAttendance(userId);
 
   if (checking || !allowed) {
     return null;
@@ -55,6 +66,7 @@ export default function MemberAttendanceScreen() {
           initials={initialsFromNames(member.first_name, member.last_name)}
           name={name}
           onBack={() => router.replace('/overview')}
+          role={formatRole(member.role)}
         />
         <AttendanceStatStrip
           absent={member.unexcusedAbsent}
@@ -62,6 +74,11 @@ export default function MemberAttendanceScreen() {
         />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <View style={styles.body}>
+          <RoleControl
+            disabled={savingRole}
+            onChange={setRole}
+            value={member.role}
+          />
           <AttendanceSection
             accent="absent"
             onToggle={toggleExcused}

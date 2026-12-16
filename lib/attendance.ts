@@ -77,6 +77,7 @@ function summarize(
     id: user.id,
     first_name: user.first_name?.trim() || legacy[0] || 'Member',
     last_name: user.last_name?.trim() || legacy.slice(1).join(' '),
+    role: isUserRole(user.role) ? user.role : 'active',
     committee: user.committee,
     avatar_url: user.avatar_url,
     unexcusedLate: lates.filter((row) => !row.excused).length,

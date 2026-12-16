@@ -1,4 +1,5 @@
 import type { User as AuthUser } from '@supabase/supabase-js';
+import type { UserRole } from '../types';
 import { displayName } from './dates';
 import { supabase } from './supabase';
 
@@ -74,4 +75,50 @@ export async function updateUserProfile(
     .eq('id', userId);
 
   return error?.message ?? null;
+}
+
+export async function setUserRole(
+  userId: string,
+  role: UserRole
+): Promise<string | null> {
+  if (role !== 'exec') {
+    const { data: current, error: currentError } = await supabase
+      .from('users')
+      .select('role')
+      .eq('id', userId)
+      .maybeSingle();
+
+    if (currentError) {
+      return currentError.message;
+    }
+
+    if (current?.role === 'exec') {
+      const { count, error: countError } = await supabase
+        .from('users')
+        .select('id', { count: 'exact', head: true })
+        .eq('role', 'exec');
+
+      if (countError) {
+        return countError.message;
+      }
+      if ((count ?? 0) <= 1) {
+        return 'The chapter needs at least one exec.';
+      }
+    }
+  }
+
+  const { data, error } = await supabase
+    .from('users')
+    .update({ role })
+    .eq('id', userId)
+    .select('role')
+    .maybeSingle();
+
+  if (error) {
+    return error.message;
+  }
+  if (!data || data.role !== role) {
+    return 'Only exec members can change roles.';
+  }
+  return null;
 }

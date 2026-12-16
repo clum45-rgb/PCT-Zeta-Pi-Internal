@@ -1,7 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import type { AttendanceRecord, MemberAttendanceSummary } from '../types';
+import type {
+  AttendanceRecord,
+  MemberAttendanceSummary,
+  UserRole,
+} from '../types';
 import { fetchMemberAttendance, setRsvpExcused } from './attendance';
+import { supabase } from './supabase';
+import { setUserRole } from './users';
 
 export function useMemberAttendance(userId: string | undefined) {
   const [member, setMember] = useState<MemberAttendanceSummary | null>(null);
@@ -9,6 +15,22 @@ export function useMemberAttendance(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [savingRole, setSavingRole] = useState(false);
+  const savingRef = useRef(false);
+
+  const applyResult = useCallback(
+    (result: {
+      member: MemberAttendanceSummary | null;
+      records: AttendanceRecord[];
+      error: string | null;
+    }) => {
+      setMember(result.member);
+      setRecords(result.records);
+      setError(result.error);
+      setLoading(false);
+    },
+    []
+  );
 
   useFocusEffect(
     useCallback(() => {
@@ -28,18 +50,50 @@ export function useMemberAttendance(userId: string | undefined) {
         if (cancelled) {
           return;
         }
-        setMember(result.member);
-        setRecords(result.records);
-        setError(result.error);
-        setLoading(false);
+        applyResult(result);
       }
 
       load();
       return () => {
         cancelled = true;
       };
-    }, [userId])
+    }, [applyResult, userId])
   );
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    const id = userId;
+    const channel = supabase
+      .channel(`member-attendance-${id}-${crypto.randomUUID()}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'rsvps',
+          filter: `user_id=eq.${id}`,
+        },
+        () => {
+          if (savingRef.current) {
+            return;
+          }
+          void fetchMemberAttendance(id).then((result) => {
+            if (savingRef.current) {
+              return;
+            }
+            applyResult(result);
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [applyResult, userId]);
 
   async function toggleExcused(recordId: string) {
     const current = records.find((row) => row.id === recordId);
@@ -51,6 +105,7 @@ export function useMemberAttendance(userId: string | undefined) {
     const previousRecords = records;
     const previousMember = member;
 
+    savingRef.current = true;
     setSavingId(recordId);
     setError(null);
     setRecords((rows) =>
@@ -73,12 +128,34 @@ export function useMemberAttendance(userId: string | undefined) {
     });
 
     const toggleError = await setRsvpExcused(recordId, nextExcused);
+    savingRef.current = false;
     setSavingId(null);
 
     if (toggleError) {
       setRecords(previousRecords);
       setMember(previousMember);
       setError(toggleError);
+    }
+  }
+
+  async function setRole(role: UserRole) {
+    if (!member || member.role === role || savingRole) {
+      return;
+    }
+
+    const previous = member;
+    savingRef.current = true;
+    setSavingRole(true);
+    setError(null);
+    setMember({ ...member, role });
+
+    const roleError = await setUserRole(member.id, role);
+    savingRef.current = false;
+    setSavingRole(false);
+
+    if (roleError) {
+      setMember(previous);
+      setError(roleError);
     }
   }
 
@@ -89,6 +166,8 @@ export function useMemberAttendance(userId: string | undefined) {
     loading,
     error,
     savingId,
+    savingRole,
     toggleExcused,
+    setRole,
   };
 }
