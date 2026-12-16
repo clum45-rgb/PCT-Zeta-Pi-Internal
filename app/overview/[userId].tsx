@@ -54,7 +54,7 @@ export default function MemberAttendanceScreen() {
           imageUri={member.avatar_url}
           initials={initialsFromNames(member.first_name, member.last_name)}
           name={name}
-          onBack={() => router.back()}
+          onBack={() => router.replace('/overview')}
         />
         <AttendanceStatStrip
           absent={member.unexcusedAbsent}
