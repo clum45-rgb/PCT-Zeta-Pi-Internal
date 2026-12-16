@@ -13,6 +13,7 @@ import DateTimePicker, {
 import Feather from '@expo/vector-icons/Feather';
 import { formatPickerDate, formatPickerTime } from '../../lib/dates';
 import { colors, radii, type } from '../../lib/theme';
+import { WebSpinnerPicker } from './web-spinner-picker';
 
 type PickerMode = 'date' | 'time';
 
@@ -121,12 +122,26 @@ export function EventDateTimeFields({
             <Pressable onPress={() => setMode(null)} style={styles.backdrop} />
             <View style={styles.sheet}>
               {mode ? (
-                <DateTimePicker
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  mode={mode}
-                  onChange={handleChange}
-                  value={pickerValue}
-                />
+                Platform.OS === 'web' ? (
+                  <WebSpinnerPicker
+                    mode={mode}
+                    onChange={(selected) => {
+                      if (mode === 'date') {
+                        onChangeDate(selected);
+                      } else {
+                        onChangeTime?.(selected);
+                      }
+                    }}
+                    value={pickerValue}
+                  />
+                ) : (
+                  <DateTimePicker
+                    display="spinner"
+                    mode={mode}
+                    onChange={handleChange}
+                    value={pickerValue}
+                  />
+                )
               ) : null}
               <Pressable onPress={() => setMode(null)} style={styles.done}>
                 <Text style={styles.doneLabel}>Done</Text>
