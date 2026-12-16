@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../lib/auth-context';
 import { startOfToday } from '../../lib/dates';
 import { deleteEvent } from '../../lib/events';
+import { goBack } from '../../lib/go-back';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { useEventDetails } from '../../lib/use-event-details';
 import { useProfile } from '../../lib/use-profile';
@@ -92,7 +93,7 @@ export default function EventDetailsScreen() {
         <EventDetailsHeader
           canManage={canCreateEvents}
           event={event}
-          onBack={() => router.back()}
+          onBack={() => goBack('/events')}
           onDelete={() => {
             setDeleteError(null);
             setConfirmDelete(true);

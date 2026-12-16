@@ -4,6 +4,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { EventForm } from '../../../components/events';
 import { fetchEventById, updateEvent } from '../../../lib/events';
+import { goBack } from '../../../lib/go-back';
 import { colors, spacing, type } from '../../../lib/theme';
 import { useRequireExec } from '../../../lib/use-require-exec';
 import type { Event, EventWriteInput } from '../../../types';
@@ -110,7 +111,7 @@ export default function EditEventScreen() {
         actionLabel="Save"
         error={error}
         event={event}
-        onCancel={() => router.back()}
+        onCancel={() => goBack('/events')}
         onSubmit={handleSubmit}
         saving={saving}
         title="Edit event"

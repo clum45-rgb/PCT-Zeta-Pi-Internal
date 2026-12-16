@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { EventForm } from '../../components/events';
 import { useAuth } from '../../lib/auth-context';
 import { createEvent } from '../../lib/events';
+import { goBack } from '../../lib/go-back';
 import { useRequireExec } from '../../lib/use-require-exec';
 import type { EventWriteInput } from '../../types';
 
@@ -49,7 +50,7 @@ export default function NewEventScreen() {
       <EventForm
         actionLabel="Create"
         error={error}
-        onCancel={() => router.back()}
+        onCancel={() => goBack('/events')}
         onSubmit={handleSubmit}
         saving={saving}
         title="New event"

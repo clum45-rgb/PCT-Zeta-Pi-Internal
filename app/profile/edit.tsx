@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import {
   EditAvatar,
@@ -10,6 +9,7 @@ import {
 } from '../../components/profile';
 import { useAuth } from '../../lib/auth-context';
 import { initialsFromNames } from '../../lib/dates';
+import { goBack } from '../../lib/go-back';
 import { pickProfilePhoto, uploadProfilePhoto } from '../../lib/photos';
 import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
@@ -41,7 +41,6 @@ export default function EditProfileScreen() {
 }
 
 function EditProfileForm({ user, userId }: { user: User; userId: string }) {
-  const router = useRouter();
   const [firstName, setFirstName] = useState(user.first_name);
   const [lastName, setLastName] = useState(user.last_name);
   const [phone, setPhone] = useState(user.phone ?? '');
@@ -98,7 +97,7 @@ function EditProfileForm({ user, userId }: { user: User; userId: string }) {
 
     setStatus('Saved.');
     setTimeout(() => {
-      router.back();
+      goBack('/profile');
     }, 600);
   }
 
@@ -114,7 +113,7 @@ function EditProfileForm({ user, userId }: { user: User; userId: string }) {
     <View style={styles.screen}>
       <StatusBar style="dark" />
       <EditNavBar
-        onBack={() => router.back()}
+        onBack={() => goBack('/profile')}
         onSave={handleSave}
         saveDisabled={saveDisabled}
         title="Edit profile"

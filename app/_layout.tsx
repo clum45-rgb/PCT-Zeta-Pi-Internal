@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
-import { Stack, useRouter, useSegments } from 'expo-router';
+import { Pressable } from 'react-native';
+import { Stack, useRouter, useSegments, type Href } from 'expo-router';
+import Feather from '@expo/vector-icons/Feather';
 import { AuthProvider, useAuth } from '../lib/auth-context';
+import { goBack } from '../lib/go-back';
 import { colors } from '../lib/theme';
 import {
   isEventCreateSegment,
@@ -8,6 +11,20 @@ import {
   isTaskCreateSegment,
   useRequireExec,
 } from '../lib/use-require-exec';
+
+function StackBackButton({ fallback }: { fallback: Href }) {
+  return (
+    <Pressable
+      accessibilityLabel="Go back"
+      accessibilityRole="button"
+      hitSlop={8}
+      onPress={() => goBack(fallback)}
+      style={{ marginLeft: 4, padding: 8 }}
+    >
+      <Feather color={colors.purplePrimary} name="chevron-left" size={24} />
+    </Pressable>
+  );
+}
 
 function RootStack() {
   const { session, ready } = useAuth();
@@ -48,7 +65,14 @@ function RootStack() {
           gestureEnabled: false,
         }}
       />
-      <Stack.Screen name="signup" options={{ title: 'Create account' }} />
+      <Stack.Screen
+        name="signup"
+        options={{
+          title: 'Create account',
+          headerBackVisible: false,
+          headerLeft: () => <StackBackButton fallback="/login" />,
+        }}
+      />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
@@ -61,16 +85,35 @@ function RootStack() {
       <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
       <Stack.Screen
         name="account/notifications"
-        options={{ title: 'Notifications' }}
+        options={{
+          title: 'Notifications',
+          headerBackVisible: false,
+          headerLeft: () => <StackBackButton fallback="/profile" />,
+        }}
       />
-      <Stack.Screen name="account/privacy" options={{ title: 'Privacy' }} />
+      <Stack.Screen
+        name="account/privacy"
+        options={{
+          title: 'Privacy',
+          headerBackVisible: false,
+          headerLeft: () => <StackBackButton fallback="/profile" />,
+        }}
+      />
       <Stack.Screen
         name="support/help"
-        options={{ title: 'Help & feedback' }}
+        options={{
+          title: 'Help & feedback',
+          headerBackVisible: false,
+          headerLeft: () => <StackBackButton fallback="/profile" />,
+        }}
       />
       <Stack.Screen
         name="support/handbook"
-        options={{ title: 'Chapter handbook' }}
+        options={{
+          title: 'Chapter handbook',
+          headerBackVisible: false,
+          headerLeft: () => <StackBackButton fallback="/profile" />,
+        }}
       />
     </Stack>
   );

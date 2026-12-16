@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
+import { goBack } from '../../lib/go-back';
 import { StatusBar } from 'expo-status-bar';
 import { TaskForm } from '../../components/tasks';
 import { useAuth } from '../../lib/auth-context';
@@ -49,7 +50,7 @@ export default function NewTaskScreen() {
       <TaskForm
         actionLabel="Create"
         error={error}
-        onCancel={() => router.back()}
+        onCancel={() => goBack('/tasks')}
         onSubmit={handleSubmit}
         saving={saving}
         title="New task"

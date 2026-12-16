@@ -7,6 +7,7 @@ import { EventDeleteModal } from '../../components/events';
 import { TaskDetailsHeader } from '../../components/tasks';
 import { useAuth } from '../../lib/auth-context';
 import { deleteTask } from '../../lib/tasks';
+import { goBack } from '../../lib/go-back';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
 import { useTaskDetails } from '../../lib/use-task-details';
@@ -57,7 +58,7 @@ export default function TaskDetailsScreen() {
       >
         <TaskDetailsHeader
           canManage={canManageTasks}
-          onBack={() => router.back()}
+          onBack={() => goBack('/tasks')}
           onDelete={() => {
             setDeleteError(null);
             setConfirmDelete(true);

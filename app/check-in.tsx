@@ -7,12 +7,13 @@ import {
   View,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import QRCode from 'react-native-qrcode-svg';
 import { useAuth } from '../lib/auth-context';
+import { goBack } from '../lib/go-back';
 import {
   buildCheckInPayload,
   parseCheckInPayload,
@@ -22,7 +23,6 @@ import { colors, radii, spacing, type } from '../lib/theme';
 
 export default function QrCheckIn() {
   const { session, ready } = useAuth();
-  const router = useRouter();
   const { eventId: eventIdParam } = useLocalSearchParams<{
     eventId?: string | string[];
   }>();
@@ -81,7 +81,7 @@ export default function QrCheckIn() {
         <Pressable
           accessibilityLabel="Go back"
           hitSlop={8}
-          onPress={() => router.back()}
+          onPress={() => goBack('/events')}
           style={styles.titleSide}
         >
           <Feather color={colors.textOnPurple} name="chevron-left" size={22} />

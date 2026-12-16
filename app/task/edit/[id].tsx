@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { TaskForm } from '../../../components/tasks';
 import { useAuth } from '../../../lib/auth-context';
 import { fetchTaskById, updateTask } from '../../../lib/tasks';
+import { goBack } from '../../../lib/go-back';
 import { colors, spacing, type } from '../../../lib/theme';
 import { useRequireExec } from '../../../lib/use-require-exec';
 import type { Task, TaskWriteInput } from '../../../types';
@@ -113,7 +114,7 @@ export default function EditTaskScreen() {
       <TaskForm
         actionLabel="Save"
         error={error}
-        onCancel={() => router.back()}
+        onCancel={() => goBack('/tasks')}
         onSubmit={handleSubmit}
         saving={saving}
         task={task}
