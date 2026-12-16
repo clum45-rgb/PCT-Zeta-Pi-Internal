@@ -1,8 +1,9 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { MemberAttendanceSummary } from '../types';
 import { fetchAttendanceOverview } from './attendance';
 import { displayName } from './dates';
+import { supabase } from './supabase';
 
 export type AttendanceFilter = 'all' | 'absences' | 'lates';
 
@@ -34,6 +35,26 @@ export function useAttendanceOverview() {
       };
     }, [])
   );
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`attendance-overview-${crypto.randomUUID()}`)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'rsvps' },
+        () => {
+          void fetchAttendanceOverview().then((result) => {
+            setMembers(result.data);
+            setError(result.error);
+          });
+        }
+      )
+      .subscribe();
+
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, []);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
