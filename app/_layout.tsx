@@ -14,6 +14,8 @@ function RootStack() {
   const segments = useSegments();
   const router = useRouter();
   const onLogin = segments[0] === 'login';
+  const onSignup = segments[0] === 'signup';
+  const onAuthScreen = onLogin || onSignup;
   const path = segments as string[];
   useRequireExec(isOverviewSegment(path));
   useRequireExec(isEventCreateSegment(path), ['exec', 'leadership']);
@@ -24,12 +26,12 @@ function RootStack() {
       return;
     }
 
-    if (!session && !onLogin) {
+    if (!session && !onAuthScreen) {
       router.replace('/login');
-    } else if (session && onLogin) {
+    } else if (session && onAuthScreen) {
       router.replace('/');
     }
-  }, [session, ready, onLogin, router]);
+  }, [session, ready, onAuthScreen, router]);
 
   return (
     <Stack
@@ -46,6 +48,7 @@ function RootStack() {
           gestureEnabled: false,
         }}
       />
+      <Stack.Screen name="signup" options={{ title: 'Create account' }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="check-in" options={{ headerShown: false }} />
       <Stack.Screen name="event/[id]" options={{ headerShown: false }} />

@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useRouter } from 'expo-router';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { colors, radii, type } from '../lib/theme';
 import { ensureUserProfile } from '../lib/users';
 
 export default function LoginScreen() {
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  async function handleAuth(mode: 'signin' | 'signup') {
+  async function handleSignIn() {
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!isAllowedEmail(trimmedEmail)) {
@@ -27,13 +29,10 @@ export default function LoginScreen() {
     setBusy(true);
     setStatus(null);
 
-    const { data, error } =
-      mode === 'signin'
-        ? await supabase.auth.signInWithPassword({
-            email: trimmedEmail,
-            password,
-          })
-        : await supabase.auth.signUp({ email: trimmedEmail, password });
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
 
     if (error) {
       setBusy(false);
@@ -51,10 +50,6 @@ export default function LoginScreen() {
     }
 
     setBusy(false);
-
-    if (mode === 'signup' && !data.session) {
-      setStatus('Account created. Confirm your email, then sign in.');
-    }
   }
 
   return (
@@ -83,7 +78,7 @@ export default function LoginScreen() {
       {status ? <Text style={styles.status}>{status}</Text> : null}
       <Pressable
         disabled={busy}
-        onPress={() => handleAuth('signin')}
+        onPress={handleSignIn}
         style={styles.button}
       >
         <Text style={styles.buttonText}>
@@ -92,7 +87,7 @@ export default function LoginScreen() {
       </Pressable>
       <Pressable
         disabled={busy}
-        onPress={() => handleAuth('signup')}
+        onPress={() => router.push('/signup')}
         style={styles.secondaryButton}
       >
         <Text style={styles.secondaryButtonText}>Create account</Text>
