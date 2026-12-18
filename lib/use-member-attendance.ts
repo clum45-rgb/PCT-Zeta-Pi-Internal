@@ -1,13 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import type {
-  AttendanceRecord,
-  MemberAttendanceSummary,
-  UserRole,
-} from '../types';
+import type { AttendanceRecord, MemberAttendanceSummary } from '../types';
 import { fetchMemberAttendance, setRsvpExcused } from './attendance';
 import { supabase } from './supabase';
-import { setUserRole } from './users';
 
 export function useMemberAttendance(userId: string | undefined) {
   const [member, setMember] = useState<MemberAttendanceSummary | null>(null);
@@ -15,7 +10,6 @@ export function useMemberAttendance(userId: string | undefined) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
-  const [savingRole, setSavingRole] = useState(false);
   const savingRef = useRef(false);
 
   const applyResult = useCallback(
@@ -138,27 +132,6 @@ export function useMemberAttendance(userId: string | undefined) {
     }
   }
 
-  async function setRole(role: UserRole) {
-    if (!member || member.role === role || savingRole) {
-      return;
-    }
-
-    const previous = member;
-    savingRef.current = true;
-    setSavingRole(true);
-    setError(null);
-    setMember({ ...member, role });
-
-    const roleError = await setUserRole(member.id, role);
-    savingRef.current = false;
-    setSavingRole(false);
-
-    if (roleError) {
-      setMember(previous);
-      setError(roleError);
-    }
-  }
-
   return {
     member,
     absences: records.filter((row) => row.status === 'not_going'),
@@ -166,8 +139,6 @@ export function useMemberAttendance(userId: string | undefined) {
     loading,
     error,
     savingId,
-    savingRole,
     toggleExcused,
-    setRole,
   };
 }

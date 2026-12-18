@@ -38,6 +38,7 @@ type UserRow = {
   committee: string | null;
   avatar_url: string | null;
   role: string;
+  role_title?: string | null;
 };
 
 function eventFromEmbed(embed: EventEmbed | EventEmbed[] | null | undefined) {
@@ -80,6 +81,10 @@ function summarize(
     first_name: user.first_name?.trim() || legacy[0] || 'Member',
     last_name: user.last_name?.trim() || legacy.slice(1).join(' '),
     role: isUserRole(user.role) ? user.role : 'active',
+    role_title:
+      typeof user.role_title === 'string'
+        ? user.role_title.trim() || null
+        : null,
     committee: user.committee,
     avatar_url: user.avatar_url,
     unexcusedLate: lates.filter((row) => !row.excused).length,
@@ -90,7 +95,7 @@ function summarize(
 }
 
 const USER_COLUMNS =
-  'id, first_name, last_name, name, committee, avatar_url, role';
+  'id, first_name, last_name, name, committee, avatar_url, role, role_title';
 const RSVP_COLUMNS =
   'id, user_id, event_id, status, reason, excused, events(title, event_date)';
 

@@ -14,7 +14,7 @@ import { supabase } from './supabase';
 const TASK_COLUMNS = 'id, title, description, due_date, created_by, created_at';
 const ASSIGNEE_COLUMNS = 'task_id, user_id, completed, completed_at';
 const MEMBER_COLUMNS =
-  'id, first_name, last_name, name, committee, avatar_url, role';
+  'id, first_name, last_name, name, committee, avatar_url, role, role_title';
 
 type NameRow = {
   id: string;
@@ -203,6 +203,10 @@ export async function fetchAssignableMembers(): Promise<{
       first_name: names.first_name,
       last_name: names.last_name,
       role,
+      role_title:
+        typeof row.role_title === 'string'
+          ? row.role_title.trim() || null
+          : null,
       committee: row.committee?.trim() || null,
       avatar_url: row.avatar_url ?? null,
     };

@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { MemberSection } from '../../components/admin/member-section';
 import { BrandHeader } from '../../components/ui';
 import {
   formatChapterQuarter,
@@ -82,7 +83,9 @@ function AdminQuarterForm() {
     setStep('choose');
     setYear('');
     setStatusError(false);
-    setStatus(`Quarter is now ${formatChapterQuarter({ code, year: parsedYear })}.`);
+    setStatus(
+      `Quarter is now ${formatChapterQuarter({ code, year: parsedYear })}.`
+    );
   }
 
   return (
@@ -90,12 +93,18 @@ function AdminQuarterForm() {
       <StatusBar style="light" />
       <BrandHeader subtitle={label ?? 'No quarter set'} title="Admin" />
       <ScrollView contentContainerStyle={styles.body}>
+        <MemberSection />
         {step === 'choose' ? (
           <View style={styles.card}>
             <Text style={styles.label}>Quarter</Text>
-            <Pressable onPress={() => setOpen((value) => !value)} style={styles.dropdown}>
+            <Pressable
+              onPress={() => setOpen((value) => !value)}
+              style={styles.dropdown}
+            >
               <Text style={styles.dropdownValue}>{code}</Text>
-              <Text style={styles.dropdownHint}>{open ? 'Close' : 'Choose'}</Text>
+              <Text style={styles.dropdownHint}>
+                {open ? 'Close' : 'Choose'}
+              </Text>
             </Pressable>
             {open ? (
               <View style={styles.menu}>
@@ -157,7 +166,10 @@ function AdminQuarterForm() {
             <Pressable onPress={() => setStep('confirm')} style={styles.button}>
               <Text style={styles.buttonText}>I want to continue</Text>
             </Pressable>
-            <Pressable onPress={() => setStep('choose')} style={styles.secondary}>
+            <Pressable
+              onPress={() => setStep('choose')}
+              style={styles.secondary}
+            >
               <Text style={styles.secondaryText}>Go back</Text>
             </Pressable>
           </View>
@@ -189,7 +201,9 @@ function AdminQuarterForm() {
         ) : null}
 
         {status ? (
-          <Text style={[styles.status, statusError ? styles.statusError : null]}>
+          <Text
+            style={[styles.status, statusError ? styles.statusError : null]}
+          >
             {status}
           </Text>
         ) : null}

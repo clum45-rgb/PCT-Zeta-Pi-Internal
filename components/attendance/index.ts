@@ -6,4 +6,3 @@ export { AttendanceSection } from './attendance-section';
 export { AttendanceStatStrip } from './attendance-stat-strip';
 export { MemberAttendanceHeader } from './member-attendance-header';
 export { OverviewMemberRow } from './overview-member-row';
-export { RoleControl } from './role-control';

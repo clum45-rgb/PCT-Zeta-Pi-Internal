@@ -155,7 +155,7 @@ function EditProfileForm({ user, userId }: { user: User; userId: string }) {
           value={user.email}
         />
         <LockedField
-          helper="Set by your VP or Exec — reach out to change committees."
+          helper="Set by an admin."
           label="Committee"
           value={user.committee?.trim() || '—'}
         />

@@ -1,0 +1,403 @@
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Feather from '@expo/vector-icons/Feather';
+import { MemberSelector } from '../members/member-selector';
+import { COMMITTEES, type Committee } from '../../lib/committees';
+import { displayName, initialsFromNames } from '../../lib/dates';
+import { colors, radii, spacing, type } from '../../lib/theme';
+import { formatRole } from '../../lib/use-profile';
+import {
+  fetchAdminMembers,
+  setUserCommittee,
+  setUserRole,
+  type AdminMember,
+} from '../../lib/users';
+import type { UserRole } from '../../types';
+import { Avatar } from '../ui/avatar';
+
+const ROLES: Exclude<UserRole, 'admin'>[] = [
+  'pledge',
+  'active',
+  'leadership',
+  'exec',
+];
+
+export function MemberSection() {
+  const [open, setOpen] = useState(false);
+  const [members, setMembers] = useState<AdminMember[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [openRoleId, setOpenRoleId] = useState<string | null>(null);
+  const [openCommitteeId, setOpenCommitteeId] = useState<string | null>(null);
+  const [savingId, setSavingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    let cancelled = false;
+
+    async function load() {
+      setLoading(true);
+      const result = await fetchAdminMembers();
+      if (cancelled) {
+        return;
+      }
+      setMembers(result.data);
+      setError(result.error);
+      setLoading(false);
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  function toggleRole(id: string) {
+    setOpenRoleId((current) => (current === id ? null : id));
+  }
+
+  function toggleCommittee(id: string) {
+    setOpenCommitteeId((current) => (current === id ? null : id));
+  }
+
+  async function changeRole(
+    member: AdminMember,
+    role: Exclude<UserRole, 'admin'>
+  ) {
+    if (member.role === role || savingId) {
+      setOpenRoleId(null);
+      return;
+    }
+
+    const previous = member.role;
+    const previousTitle = member.role_title;
+    const nextTitle =
+      role === 'leadership' || role === 'exec' ? previousTitle : null;
+    setSavingId(member.id);
+    setOpenRoleId(null);
+    setError(null);
+    setMembers((current) =>
+      current.map((row) =>
+        row.id === member.id ? { ...row, role, role_title: nextTitle } : row
+      )
+    );
+
+    const roleError = await setUserRole(member.id, role);
+    setSavingId(null);
+    if (roleError) {
+      setMembers((current) =>
+        current.map((row) =>
+          row.id === member.id
+            ? { ...row, role: previous, role_title: previousTitle }
+            : row
+        )
+      );
+      setError(roleError);
+    }
+  }
+
+  async function changeCommittee(
+    member: AdminMember,
+    committee: Committee | null
+  ) {
+    if (member.committee === committee || savingId) {
+      setOpenCommitteeId(null);
+      return;
+    }
+
+    const previous = member.committee;
+    setSavingId(member.id);
+    setOpenCommitteeId(null);
+    setError(null);
+    setMembers((current) =>
+      current.map((row) => (row.id === member.id ? { ...row, committee } : row))
+    );
+
+    const committeeError = await setUserCommittee(member.id, committee);
+    setSavingId(null);
+    if (committeeError) {
+      setMembers((current) =>
+        current.map((row) =>
+          row.id === member.id ? { ...row, committee: previous } : row
+        )
+      );
+      setError(committeeError);
+    }
+  }
+
+  return (
+    <View style={styles.card}>
+      <Pressable
+        onPress={() => {
+          setOpenRoleId(null);
+          setOpenCommitteeId(null);
+          setOpen((value) => !value);
+        }}
+        style={styles.header}
+      >
+        <Text style={styles.title}>Members</Text>
+        <Text style={styles.hint}>{open ? 'Close' : 'Choose'}</Text>
+      </Pressable>
+      {open ? (
+        <View style={styles.list}>
+          <MemberSelector
+            error={error}
+            loading={loading}
+            members={members}
+            renderMember={(member) => {
+              const busy = savingId === member.id;
+              const roleOpen = openRoleId === member.id;
+              const committeeOpen = openCommitteeId === member.id;
+              const isAdmin = member.role === 'admin';
+
+              return (
+                <View style={styles.row}>
+                  <View style={styles.identity}>
+                    <Avatar
+                      imageUri={member.avatar_url}
+                      initials={initialsFromNames(
+                        member.first_name,
+                        member.last_name
+                      )}
+                      size={36}
+                    />
+                    <View style={styles.identityCopy}>
+                      <Text numberOfLines={1} style={styles.name}>
+                        {displayName(member.first_name, member.last_name)}
+                      </Text>
+                      {member.role_title ? (
+                        <Text numberOfLines={1} style={styles.roleTitle}>
+                          {member.role_title}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </View>
+                  <View style={styles.controls}>
+                    <View style={styles.control}>
+                      {isAdmin ? (
+                        <LockedControl label="Admin" />
+                      ) : (
+                        <Pressable
+                          disabled={busy}
+                          onPress={() => toggleRole(member.id)}
+                          style={styles.dropdown}
+                        >
+                          <Text style={styles.dropdownValue}>
+                            {formatRole(member.role)}
+                          </Text>
+                        </Pressable>
+                      )}
+                      {!isAdmin && roleOpen ? (
+                        <View style={styles.menu}>
+                          {ROLES.map((role) => (
+                            <Pressable
+                              key={role}
+                              onPress={() => changeRole(member, role)}
+                              style={[
+                                styles.option,
+                                role === member.role
+                                  ? styles.optionSelected
+                                  : null,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.optionText,
+                                  role === member.role
+                                    ? styles.optionSelectedText
+                                    : null,
+                                ]}
+                              >
+                                {formatRole(role)}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      ) : null}
+                    </View>
+                    <View style={styles.control}>
+                      {isAdmin ? (
+                        <LockedControl label={member.committee ?? 'None'} />
+                      ) : (
+                        <Pressable
+                          disabled={busy}
+                          onPress={() => toggleCommittee(member.id)}
+                          style={styles.dropdown}
+                        >
+                          <Text numberOfLines={1} style={styles.dropdownValue}>
+                            {member.committee ?? 'None'}
+                          </Text>
+                        </Pressable>
+                      )}
+                      {!isAdmin && committeeOpen ? (
+                        <View style={styles.menu}>
+                          <Pressable
+                            onPress={() => changeCommittee(member, null)}
+                            style={[
+                              styles.option,
+                              member.committee === null
+                                ? styles.optionSelected
+                                : null,
+                            ]}
+                          >
+                            <Text
+                              style={[
+                                styles.optionText,
+                                member.committee === null
+                                  ? styles.optionSelectedText
+                                  : null,
+                              ]}
+                            >
+                              None
+                            </Text>
+                          </Pressable>
+                          {COMMITTEES.map((committee) => (
+                            <Pressable
+                              key={committee}
+                              onPress={() => changeCommittee(member, committee)}
+                              style={[
+                                styles.option,
+                                committee === member.committee
+                                  ? styles.optionSelected
+                                  : null,
+                              ]}
+                            >
+                              <Text
+                                style={[
+                                  styles.optionText,
+                                  committee === member.committee
+                                    ? styles.optionSelectedText
+                                    : null,
+                                ]}
+                              >
+                                {committee}
+                              </Text>
+                            </Pressable>
+                          ))}
+                        </View>
+                      ) : null}
+                    </View>
+                  </View>
+                </View>
+              );
+            }}
+          />
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function LockedControl({ label }: { label: string }) {
+  return (
+    <View
+      accessibilityState={{ disabled: true }}
+      style={[styles.dropdown, styles.lockedControl]}
+    >
+      <Text
+        numberOfLines={1}
+        style={[styles.dropdownValue, styles.lockedValue]}
+      >
+        {label}
+      </Text>
+      <Feather color={colors.textMuted} name="lock" size={14} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: colors.surfaceCard,
+    borderRadius: radii.card,
+    marginBottom: 16,
+    padding: spacing.card,
+  },
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  title: {
+    color: colors.textPrimary,
+    ...type.cardTitle,
+  },
+  hint: {
+    color: colors.purplePrimary,
+    ...type.meta,
+  },
+  list: {
+    gap: 16,
+    marginTop: 16,
+  },
+  row: {
+    gap: 8,
+  },
+  identity: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 10,
+  },
+  identityCopy: {
+    flex: 1,
+    minWidth: 0,
+  },
+  name: {
+    color: colors.textPrimary,
+    ...type.cardTitle,
+  },
+  roleTitle: {
+    color: colors.textMuted,
+    ...type.meta,
+    marginTop: 2,
+  },
+  controls: {
+    alignItems: 'flex-start',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  control: {
+    flex: 1,
+    gap: 4,
+  },
+  lockedControl: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  lockedValue: {
+    color: colors.textSecondary,
+    flex: 1,
+  },
+  dropdown: {
+    backgroundColor: colors.surfaceCardAlt,
+    borderRadius: radii.input,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  dropdownValue: {
+    color: colors.textPrimary,
+    ...type.body,
+  },
+  menu: {
+    backgroundColor: colors.surfaceCardAlt,
+    borderRadius: radii.input,
+    overflow: 'hidden',
+  },
+  option: {
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  optionText: {
+    color: colors.textPrimary,
+    ...type.body,
+  },
+  optionSelected: {
+    backgroundColor: colors.purplePrimary,
+  },
+  optionSelectedText: {
+    color: colors.textOnPurple,
+  },
+});

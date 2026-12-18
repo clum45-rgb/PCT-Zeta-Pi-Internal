@@ -1,7 +1,40 @@
 import type { User as AuthUser } from '@supabase/supabase-js';
 import type { UserRole } from '../types';
+import { isCommittee, type Committee } from './committees';
 import { displayName } from './dates';
 import { supabase } from './supabase';
+
+export type AdminMember = {
+  id: string;
+  first_name: string;
+  last_name: string;
+  role: UserRole;
+  role_title: string | null;
+  committee: Committee | null;
+  avatar_url: string | null;
+};
+
+function isUserRole(value: string): value is UserRole {
+  return (
+    value === 'pledge' ||
+    value === 'active' ||
+    value === 'leadership' ||
+    value === 'exec' ||
+    value === 'admin'
+  );
+}
+
+function namesFromRow(row: {
+  first_name?: string | null;
+  last_name?: string | null;
+  name?: string | null;
+}) {
+  const legacy = row.name?.trim().split(/\s+/) ?? [];
+  return {
+    first_name: row.first_name?.trim() || legacy[0] || 'Member',
+    last_name: row.last_name?.trim() || legacy.slice(1).join(' '),
+  };
+}
 
 export async function ensureUserProfile(
   user: AuthUser
@@ -77,6 +110,26 @@ export async function updateUserProfile(
   return error?.message ?? null;
 }
 
+export async function setRoleTitle(
+  title: string | null
+): Promise<{ title: string | null; error: string | null }> {
+  const trimmed = title?.trim() || null;
+  if (trimmed && trimmed.length > 60) {
+    return { title: null, error: 'Role name must be 60 characters or less.' };
+  }
+
+  const { data, error } = await supabase.rpc('set_role_title', {
+    title: trimmed,
+  });
+
+  if (error) {
+    return { title: null, error: error.message };
+  }
+
+  const saved = typeof data === 'string' ? data.trim() || null : null;
+  return { title: saved, error: null };
+}
+
 export async function setUserRole(
   userId: string,
   role: UserRole
@@ -99,20 +152,6 @@ export async function setUserRole(
     return 'Only the database can change the admin role.';
   }
 
-  if (role !== 'exec' && current?.role === 'exec') {
-    const { count, error: countError } = await supabase
-      .from('users')
-      .select('id', { count: 'exact', head: true })
-      .eq('role', 'exec');
-
-    if (countError) {
-      return countError.message;
-    }
-    if ((count ?? 0) <= 1) {
-      return 'The chapter needs at least one exec.';
-    }
-  }
-
   const { data, error } = await supabase
     .from('users')
     .update({ role })
@@ -127,4 +166,66 @@ export async function setUserRole(
     return 'Only an exec or admin can change roles.';
   }
   return null;
+}
+
+export async function setUserCommittee(
+  userId: string,
+  committee: Committee | null
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('users')
+    .update({ committee })
+    .eq('id', userId)
+    .select('committee')
+    .maybeSingle();
+
+  if (error) {
+    return error.message;
+  }
+  const saved = data?.committee ?? null;
+  if (saved !== committee) {
+    return 'Only an admin can change committees.';
+  }
+  return null;
+}
+
+export async function fetchAdminMembers(): Promise<{
+  data: AdminMember[];
+  error: string | null;
+}> {
+  const { data, error } = await supabase
+    .from('users')
+    .select(
+      'id, first_name, last_name, name, role, role_title, committee, avatar_url'
+    );
+
+  if (error) {
+    return { data: [], error: error.message };
+  }
+
+  const members = (data ?? []).map((row) => {
+    const names = namesFromRow(row);
+    const committee = row.committee?.trim() ?? '';
+    const role = String(row.role ?? '');
+    return {
+      id: String(row.id),
+      first_name: names.first_name,
+      last_name: names.last_name,
+      role: isUserRole(role) ? role : 'active',
+      role_title:
+        typeof row.role_title === 'string'
+          ? row.role_title.trim() || null
+          : null,
+      committee: isCommittee(committee) ? committee : null,
+      avatar_url: row.avatar_url ?? null,
+    };
+  });
+
+  members.sort((a, b) =>
+    displayName(a.first_name, a.last_name).localeCompare(
+      displayName(b.first_name, b.last_name)
+    )
+  );
+
+  return { data: members, error: null };
 }

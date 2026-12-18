@@ -6,6 +6,7 @@ export type User = {
   first_name: string;
   last_name: string;
   role: UserRole;
+  role_title: string | null;
   committee: string | null;
   phone: string | null;
   avatar_url: string | null;
@@ -84,6 +85,7 @@ export type MemberAttendanceSummary = {
   first_name: string;
   last_name: string;
   role: UserRole;
+  role_title: string | null;
   committee: string | null;
   avatar_url: string | null;
   unexcusedLate: number;
@@ -112,6 +114,7 @@ export type TaskAssignee = {
 
 export type AssignableMember = TaskAssignee & {
   role: UserRole;
+  role_title: string | null;
   committee: string | null;
   avatar_url: string | null;
 };

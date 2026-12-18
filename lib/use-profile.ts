@@ -27,6 +27,17 @@ export function formatRole(role: UserRole): string {
   return ROLE_LABELS[role];
 }
 
+export function formatRoleTitle(
+  role: UserRole,
+  roleTitle?: string | null
+): string {
+  const title = roleTitle?.trim();
+  if ((role === 'leadership' || role === 'exec') && title) {
+    return title;
+  }
+  return formatRole(role);
+}
+
 function splitLegacyName(name: string | null | undefined, email: string) {
   const fallback = email.split('@')[0] || 'Member';
   if (!name?.trim()) {
@@ -65,7 +76,7 @@ export function useProfile() {
         const query = supabase
           .from('users')
           .select(
-            'id, email, first_name, last_name, name, role, committee, phone, avatar_url, created_at'
+            'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
           )
           .eq('id', profileId)
           .maybeSingle();
@@ -84,6 +95,7 @@ export function useProfile() {
                 first_name: null,
                 last_name: null,
                 avatar_url: null,
+                role_title: null,
               }
             : null;
         }
@@ -103,6 +115,7 @@ export function useProfile() {
             first_name: data.first_name || legacy.first_name,
             last_name: data.last_name ?? legacy.last_name,
             role: data.role,
+            role_title: data.role_title?.trim() || null,
             committee: data.committee,
             phone: data.phone ?? null,
             avatar_url: data.avatar_url ?? null,
@@ -115,6 +128,7 @@ export function useProfile() {
             first_name: nameFallback,
             last_name: '',
             role: 'active',
+            role_title: null,
             committee: null,
             phone: null,
             avatar_url: null,
