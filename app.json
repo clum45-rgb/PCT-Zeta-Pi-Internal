@@ -27,7 +27,16 @@
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "PCT Chapter App",
+      "shortName": "PCT",
+      "display": "standalone",
+      "orientation": "portrait",
+      "startUrl": "./",
+      "scope": "./",
+      "themeColor": "#2E2065",
+      "backgroundColor": "#F3F4F6",
+      "barStyle": "black-translucent"
     },
     "plugins": [
       "expo-router",
