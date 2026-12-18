@@ -1,5 +1,7 @@
+import { useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
 
@@ -7,14 +9,30 @@ export default function TabsLayout() {
   const { isAdmin, isExec, loading } = useProfile();
   const showOverview = !loading && isExec;
   const showAdmin = !loading && isAdmin;
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const mobile = width < 768;
 
   return (
     <Tabs
+      safeAreaInsets={mobile ? { bottom: 0 } : undefined}
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.purplePrimary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surfaceCard },
+        tabBarLabelStyle: mobile ? { fontSize: 12 } : undefined,
+        tabBarStyle: mobile
+          ? {
+              backgroundColor: colors.surfaceCard,
+              borderRadius: 18,
+              borderTopWidth: 0,
+              height: 64,
+              marginBottom: Math.max(insets.bottom, 12) + 6,
+              marginHorizontal: 14,
+              paddingBottom: 8,
+              paddingTop: 8,
+            }
+          : { backgroundColor: colors.surfaceCard },
       }}
     >
       <Tabs.Screen
@@ -22,7 +40,11 @@ export default function TabsLayout() {
         options={{
           title: 'Home',
           tabBarIcon: ({ color, size }) => (
-            <Feather color={color} name="home" size={size} />
+            <Feather
+              color={color}
+              name="home"
+              size={mobile ? size + 2 : size}
+            />
           ),
         }}
       />
@@ -31,7 +53,11 @@ export default function TabsLayout() {
         options={{
           title: 'Events',
           tabBarIcon: ({ color, size }) => (
-            <Feather color={color} name="calendar" size={size} />
+            <Feather
+              color={color}
+              name="calendar"
+              size={mobile ? size + 2 : size}
+            />
           ),
         }}
       />
@@ -40,7 +66,11 @@ export default function TabsLayout() {
         options={{
           title: 'Tasks',
           tabBarIcon: ({ color, size }) => (
-            <Feather color={color} name="check-square" size={size} />
+            <Feather
+              color={color}
+              name="check-square"
+              size={mobile ? size + 2 : size}
+            />
           ),
         }}
       />
@@ -50,7 +80,11 @@ export default function TabsLayout() {
           title: 'Overview',
           href: showOverview ? undefined : null,
           tabBarIcon: ({ color, size }) => (
-            <Feather color={color} name="bar-chart-2" size={size} />
+            <Feather
+              color={color}
+              name="bar-chart-2"
+              size={mobile ? size + 2 : size}
+            />
           ),
         }}
       />
@@ -60,7 +94,11 @@ export default function TabsLayout() {
           title: 'Admin',
           href: showAdmin ? undefined : null,
           tabBarIcon: ({ color, size }) => (
-            <Feather color={color} name="shield" size={size} />
+            <Feather
+              color={color}
+              name="shield"
+              size={mobile ? size + 2 : size}
+            />
           ),
         }}
       />
