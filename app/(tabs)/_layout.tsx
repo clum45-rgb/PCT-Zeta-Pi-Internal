@@ -20,7 +20,12 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.purplePrimary,
         tabBarInactiveTintColor: colors.textMuted,
-        tabBarLabelStyle: mobile ? { fontSize: 12 } : undefined,
+        tabBarItemStyle: mobile
+          ? { overflow: 'visible', padding: 0 }
+          : undefined,
+        tabBarLabelStyle: mobile
+          ? { fontSize: 12, marginTop: 2, overflow: 'visible' }
+          : undefined,
         tabBarStyle: mobile
           ? {
               backgroundColor: colors.surfaceCard,
@@ -29,8 +34,7 @@ export default function TabsLayout() {
               height: 64,
               marginBottom: Math.max(insets.bottom, 12) + 6,
               marginHorizontal: 14,
-              paddingBottom: 8,
-              paddingTop: 8,
+              overflow: 'visible',
             }
           : { backgroundColor: colors.surfaceCard },
       }}
