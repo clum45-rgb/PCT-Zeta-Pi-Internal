@@ -13,11 +13,11 @@ import { useTasks } from '../../lib/use-tasks';
 export default function TasksScreen() {
   const { session, ready } = useAuth();
   const { canManageTasks } = useProfile();
-  const { incomplete, completed, error, loading, toggleComplete } = useTasks(
-    session?.user.id
-  );
+  const { incomplete, completed, outgoing, error, loading, toggleComplete } =
+    useTasks(session?.user.id);
   const router = useRouter();
   const [completedOpen, setCompletedOpen] = useState(false);
+  const [outgoingOpen, setOutgoingOpen] = useState(false);
 
   function openTask(taskId: string) {
     router.push({ pathname: '/task/[id]', params: { id: taskId } });
@@ -93,6 +93,34 @@ export default function TasksScreen() {
               </View>
             ))
           )
+        ) : null}
+        {outgoing.length > 0 ? (
+          <>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ expanded: outgoingOpen }}
+              onPress={() => setOutgoingOpen((open) => !open)}
+              style={styles.dropdownHeader}
+            >
+              <Text style={styles.dropdownLabel}>Outgoing</Text>
+              <Feather
+                color={colors.textMuted}
+                name={outgoingOpen ? 'chevron-up' : 'chevron-down'}
+                size={16}
+              />
+            </Pressable>
+            {outgoingOpen
+              ? outgoing.map((task) => (
+                  <View key={task.id} style={styles.cardWrap}>
+                    <TaskCard
+                      onPress={(item) => openTask(item.id)}
+                      showComplete={false}
+                      task={{ ...task, completion: null }}
+                    />
+                  </View>
+                ))
+              : null}
+          </>
         ) : null}
       </ScrollView>
     </View>

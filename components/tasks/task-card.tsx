@@ -7,11 +7,17 @@ import type { TaskItem } from '../../types';
 
 type TaskCardProps = {
   task: TaskItem;
-  onToggle: (task: TaskItem) => void;
+  onToggle?: (task: TaskItem) => void;
   onPress?: (task: TaskItem) => void;
+  showComplete?: boolean;
 };
 
-export function TaskCard({ task, onToggle, onPress }: TaskCardProps) {
+export function TaskCard({
+  task,
+  onToggle,
+  onPress,
+  showComplete = true,
+}: TaskCardProps) {
   const done = !!task.completion;
   const due = formatDueDate(task.due_date);
   const urgent = due.label === 'Overdue' || due.label === 'Due tomorrow';
@@ -51,18 +57,20 @@ export function TaskCard({ task, onToggle, onPress }: TaskCardProps) {
           </View>
         )}
       </Pressable>
-      <Pressable
-        accessibilityLabel={done ? 'Mark incomplete' : 'Mark complete'}
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        hitSlop={8}
-        onPress={() => onToggle(task)}
-        style={[styles.checkbox, done ? styles.checkboxDone : null]}
-      >
-        {done ? (
-          <Feather color={colors.textOnPurple} name="check" size={14} />
-        ) : null}
-      </Pressable>
+      {showComplete ? (
+        <Pressable
+          accessibilityLabel={done ? 'Mark incomplete' : 'Mark complete'}
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: done }}
+          hitSlop={8}
+          onPress={() => onToggle?.(task)}
+          style={[styles.checkbox, done ? styles.checkboxDone : null]}
+        >
+          {done ? (
+            <Feather color={colors.textOnPurple} name="check" size={14} />
+          ) : null}
+        </Pressable>
+      ) : null}
     </View>
   );
 }

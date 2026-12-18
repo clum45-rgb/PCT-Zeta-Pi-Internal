@@ -96,8 +96,12 @@ export function useTasks(userId: string | undefined) {
     [userId]
   );
 
-  const incomplete = tasks.filter((task) => !task.completion);
-  const completed = tasks.filter((task) => task.completion);
+  const assigned = tasks.filter((task) =>
+    task.assignees.some((person) => person.id === userId)
+  );
+  const outgoing = tasks.filter((task) => task.created_by === userId);
+  const incomplete = assigned.filter((task) => !task.completion);
+  const completed = assigned.filter((task) => task.completion);
 
-  return { incomplete, completed, error, loading, toggleComplete };
+  return { incomplete, completed, outgoing, error, loading, toggleComplete };
 }

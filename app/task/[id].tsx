@@ -48,6 +48,9 @@ export default function TaskDetailsScreen() {
   }
 
   const done = !!task.completion;
+  const assignedToMe = task.assignees.some(
+    (person) => person.id === session.user.id
+  );
 
   return (
     <View style={styles.screen}>
@@ -72,21 +75,25 @@ export default function TaskDetailsScreen() {
           task={task}
         />
         <View style={styles.body}>
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: done }}
-            onPress={toggleComplete}
-            style={styles.completeRow}
-          >
-            <View style={[styles.checkbox, done ? styles.checkboxDone : null]}>
-              {done ? (
-                <Feather color={colors.textOnPurple} name="check" size={14} />
-              ) : null}
-            </View>
-            <Text style={styles.completeLabel}>
-              {done ? 'Completed' : 'Mark complete'}
-            </Text>
-          </Pressable>
+          {assignedToMe ? (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: done }}
+              onPress={toggleComplete}
+              style={styles.completeRow}
+            >
+              <View
+                style={[styles.checkbox, done ? styles.checkboxDone : null]}
+              >
+                {done ? (
+                  <Feather color={colors.textOnPurple} name="check" size={14} />
+                ) : null}
+              </View>
+              <Text style={styles.completeLabel}>
+                {done ? 'Completed' : 'Mark complete'}
+              </Text>
+            </Pressable>
+          ) : null}
           <Text style={styles.sectionLabel}>About</Text>
           <Text style={styles.about}>
             {task.description?.trim() || 'No description yet.'}
