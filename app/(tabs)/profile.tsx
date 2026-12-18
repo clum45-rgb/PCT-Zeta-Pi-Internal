@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -10,20 +11,49 @@ import {
 import { useAuth } from '../../lib/auth-context';
 import { supabase } from '../../lib/supabase';
 import { colors } from '../../lib/theme';
-import { formatRole, useProfile } from '../../lib/use-profile';
+import { setRoleTitle } from '../../lib/users';
+import { formatRole, formatRoleTitle, useProfile } from '../../lib/use-profile';
 
 export default function ProfileScreen() {
   const { session, ready } = useAuth();
   const { user, initials, fullName, avatarUrl } = useProfile();
   const router = useRouter();
+  const canEditRole = user?.role === 'leadership' || user?.role === 'exec';
+  const [editingRole, setEditingRole] = useState(false);
+  const [roleDraft, setRoleDraft] = useState('');
+  const [savedTitle, setSavedTitle] = useState<{
+    userId: string;
+    title: string | null;
+  } | null>(null);
+  const [savingRole, setSavingRole] = useState(false);
+  const [roleError, setRoleError] = useState<string | null>(null);
+  const roleTitle =
+    savedTitle && savedTitle.userId === user?.id
+      ? savedTitle.title
+      : (user?.role_title ?? null);
 
   if (!ready || !session) {
     return null;
   }
 
   const email = user?.email ?? session.user.email ?? '';
-  const role = user ? formatRole(user.role) : 'Active';
+  const role = user ? formatRoleTitle(user.role, roleTitle) : 'Active';
   const committee = user?.committee?.trim() || '—';
+
+  async function saveRoleTitle() {
+    setSavingRole(true);
+    setRoleError(null);
+    const result = await setRoleTitle(roleDraft);
+    setSavingRole(false);
+    if (result.error) {
+      setRoleError(result.error);
+      return;
+    }
+    if (user) {
+      setSavedTitle({ userId: user.id, title: result.title });
+    }
+    setEditingRole(false);
+  }
   const phone = user?.phone?.trim() || null;
 
   return (
@@ -37,7 +67,27 @@ export default function ProfileScreen() {
           name={fullName}
           phone={phone}
         />
-        <ProfileStatStrip committee={committee} role={role} />
+        <ProfileStatStrip
+          canEditRole={canEditRole}
+          committee={committee}
+          editingRole={editingRole}
+          onCancelRole={() => {
+            setEditingRole(false);
+            setRoleError(null);
+          }}
+          onChangeRoleDraft={setRoleDraft}
+          onEditRole={() => {
+            setRoleDraft(roleTitle ?? '');
+            setRoleError(null);
+            setEditingRole(true);
+          }}
+          onSaveRole={saveRoleTitle}
+          role={role}
+          roleDraft={roleDraft}
+          roleError={roleError}
+          rolePlaceholder={user ? formatRole(user.role) : 'Role'}
+          savingRole={savingRole}
+        />
         <SettingsGroup
           rows={[
             {
