@@ -5,6 +5,7 @@ import { colors, radii, type } from '../../lib/theme';
 type AssignableRole = Exclude<UserRole, 'admin'>;
 
 const ROLES: { role: AssignableRole; label: string }[] = [
+  { role: 'pledge', label: 'Pledge' },
   { role: 'active', label: 'Active' },
   { role: 'leadership', label: 'Leadership' },
   { role: 'exec', label: 'Exec' },

@@ -7,6 +7,7 @@ import { supabase } from './supabase';
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
     value === 'exec' ||

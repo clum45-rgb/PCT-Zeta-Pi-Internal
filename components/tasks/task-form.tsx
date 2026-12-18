@@ -12,6 +12,7 @@ import type { Task, TaskWriteInput } from '../../types';
 import { parseEventDate, toEventDateParam } from '../../lib/dates';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { EventDateTimeFields, EventFormNav } from '../events';
+import { AssigneePicker } from './assignee-picker';
 
 type TaskFormProps = {
   title: string;
@@ -37,9 +38,13 @@ export function TaskForm({
   const [date, setDate] = useState<Date | null>(
     task ? parseEventDate(task.due_date) : null
   );
+  const [assigneeIds, setAssigneeIds] = useState<string[]>(
+    task?.assignees.map((person) => person.id) ?? []
+  );
 
   const titleTrimmed = taskTitle.trim();
-  const canSubmit = !!titleTrimmed && !!date && !saving;
+  const canSubmit =
+    !!titleTrimmed && !!date && assigneeIds.length > 0 && !saving;
 
   function handleSubmit() {
     if (!canSubmit || !date) {
@@ -50,6 +55,7 @@ export function TaskForm({
       title: titleTrimmed,
       description: description.trim() || null,
       due_date: toEventDateParam(date),
+      assignee_ids: assigneeIds,
     });
   }
 
@@ -101,6 +107,13 @@ export function TaskForm({
             onChangeDate={setDate}
             showTime={false}
           />
+          <View style={styles.block}>
+            <Text style={styles.label}>Assign to</Text>
+            <AssigneePicker
+              onChange={setAssigneeIds}
+              selectedIds={assigneeIds}
+            />
+          </View>
           {error ? <Text style={styles.error}>{error}</Text> : null}
         </ScrollView>
       </KeyboardAvoidingView>

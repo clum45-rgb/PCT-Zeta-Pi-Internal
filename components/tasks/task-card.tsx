@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { formatDueDate } from '../../lib/dates';
+import { formatAssigneeLabel } from '../../lib/tasks';
 import { colors, type } from '../../lib/theme';
 import type { TaskItem } from '../../types';
 
@@ -13,18 +14,7 @@ type TaskCardProps = {
 export function TaskCard({ task, onToggle, onPress }: TaskCardProps) {
   const done = !!task.completion;
   const due = formatDueDate(task.due_date);
-  const badgeStyle =
-    due.urgency === 'urgent'
-      ? styles.badgeUrgent
-      : due.urgency === 'soon'
-        ? styles.badgeSoon
-        : styles.badgeLater;
-  const badgeText =
-    due.urgency === 'urgent'
-      ? styles.badgeUrgentText
-      : due.urgency === 'soon'
-        ? styles.badgeSoonText
-        : styles.badgeLaterText;
+  const urgent = due.label === 'Overdue' || due.label === 'Due tomorrow';
 
   return (
     <View style={[styles.card, done ? styles.cardDone : null]}>
@@ -45,9 +35,19 @@ export function TaskCard({ task, onToggle, onPress }: TaskCardProps) {
             {task.description}
           </Text>
         ) : null}
+        <Text numberOfLines={1} style={styles.audience}>
+          {formatAssigneeLabel(task.assignees)}
+        </Text>
         {done ? null : (
-          <View style={[styles.badge, badgeStyle]}>
-            <Text style={[styles.badgeLabel, badgeText]}>{due.label}</Text>
+          <View style={[styles.badge, urgent ? styles.badgeUrgent : null]}>
+            <Text
+              style={[
+                styles.badgeLabel,
+                urgent ? styles.badgeUrgentText : null,
+              ]}
+            >
+              {due.label}
+            </Text>
           </View>
         )}
       </Pressable>
@@ -108,8 +108,14 @@ const styles = StyleSheet.create({
     ...type.body,
     marginTop: 2,
   },
+  audience: {
+    color: colors.textMuted,
+    ...type.meta,
+    marginTop: 4,
+  },
   badge: {
     alignSelf: 'flex-start',
+    backgroundColor: colors.warningBg,
     borderRadius: 20,
     marginTop: 8,
     paddingHorizontal: 8,
@@ -118,23 +124,12 @@ const styles = StyleSheet.create({
   badgeUrgent: {
     backgroundColor: colors.destructiveBg,
   },
-  badgeSoon: {
-    backgroundColor: colors.warningBg,
-  },
-  badgeLater: {
-    backgroundColor: colors.surfaceCardAlt,
-  },
   badgeLabel: {
+    color: colors.warningText,
     fontSize: 12,
     fontWeight: '500',
   },
   badgeUrgentText: {
     color: colors.destructiveText,
-  },
-  badgeSoonText: {
-    color: colors.warningText,
-  },
-  badgeLaterText: {
-    color: colors.textMuted,
   },
 });

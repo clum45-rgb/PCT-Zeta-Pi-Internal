@@ -1,4 +1,4 @@
-export type UserRole = 'active' | 'leadership' | 'exec' | 'admin';
+export type UserRole = 'pledge' | 'active' | 'leadership' | 'exec' | 'admin';
 
 export type User = {
   id: string;
@@ -104,6 +104,18 @@ export type CheckInPayload = {
   expiresAt: number;
 };
 
+export type TaskAssignee = {
+  id: string;
+  first_name: string;
+  last_name: string;
+};
+
+export type AssignableMember = TaskAssignee & {
+  role: UserRole;
+  committee: string | null;
+  avatar_url: string | null;
+};
+
 export type Task = {
   id: string;
   title: string;
@@ -111,12 +123,14 @@ export type Task = {
   due_date: string;
   created_by: string | null;
   created_at: string;
+  assignees: TaskAssignee[];
 };
 
 export type TaskWriteInput = {
   title: string;
   description: string | null;
   due_date: string;
+  assignee_ids: string[];
 };
 
 export type NewTaskInput = TaskWriteInput & {

@@ -102,10 +102,7 @@ export default function EditTaskScreen() {
       return;
     }
 
-    router.replace({
-      pathname: '/task/[id]',
-      params: { id: result.data.id },
-    });
+    router.replace('/tasks');
   }
 
   return (

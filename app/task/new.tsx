@@ -38,10 +38,7 @@ export default function NewTaskScreen() {
       return;
     }
 
-    router.replace({
-      pathname: '/task/[id]',
-      params: { id: result.data.id },
-    });
+    router.replace('/tasks');
   }
 
   return (

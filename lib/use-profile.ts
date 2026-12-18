@@ -6,6 +6,7 @@ import { supabase } from './supabase';
 import { useAuth } from './auth-context';
 
 const ROLE_LABELS: Record<UserRole, string> = {
+  pledge: 'Pledge',
   active: 'Active',
   leadership: 'Leadership',
   exec: 'Exec',
@@ -14,6 +15,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
     value === 'exec' ||

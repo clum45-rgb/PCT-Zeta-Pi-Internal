@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Feather from '@expo/vector-icons/Feather';
 import type { Task } from '../../types';
 import { formatDueDate } from '../../lib/dates';
+import { formatAssigneeLabel } from '../../lib/tasks';
 import { colors, radii, spacing } from '../../lib/theme';
 
 type TaskDetailsHeaderProps = {
@@ -58,7 +59,7 @@ export function TaskDetailsHeader({
       </View>
       <Text style={styles.title}>{task.title}</Text>
       <Text style={styles.meta}>{due.label}</Text>
-      <Text style={styles.meta}>Assigned to all members</Text>
+      <Text style={styles.meta}>{formatAssigneeLabel(task.assignees)}</Text>
     </View>
   );
 }
