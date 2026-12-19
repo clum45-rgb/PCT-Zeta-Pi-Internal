@@ -30,6 +30,7 @@ const TAB_LABELS: Record<string, string> = {
   events: 'Agenda',
   calendar: 'Calendar',
   overview: 'Overview',
+  people: 'People',
   admin: 'Admin',
 };
 
@@ -86,6 +87,7 @@ export default function TabsLayout() {
   const { avatarUrl, initials, isAdmin, isExec, loading } = useProfile();
   const router = useRouter();
   const showOverview = !loading && isExec;
+  const showPeople = !loading && !isExec;
   const showAdmin = !loading && isAdmin;
   const { width } = useViewport();
   const { session } = useAuth();
@@ -246,6 +248,20 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="bar-chart-2"
+              size={size}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="people"
+        options={{
+          title: 'People',
+          href: showPeople ? undefined : null,
+          tabBarIcon: ({ color, size }) => (
+            <Feather
+              color={typeof color === 'string' ? color : undefined}
+              name="users"
               size={size}
             />
           ),
