@@ -1,11 +1,11 @@
 {
-  "name": "PCT Chapter App",
-  "short_name": "PCT",
+  "name": "PCT Zeta Pi",
+  "short_name": "PCT Zeta Pi",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#F3F4F6",
+  "background_color": "#2E2065",
   "theme_color": "#2E2065",
   "icons": [
     {
