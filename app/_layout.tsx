@@ -41,6 +41,12 @@ function RootStack() {
   const onInactive = segments[0] === 'inactive';
   const onAuthScreen = onLogin || onSignup;
   const isInactive = !!session && !roleChecking && role === 'inactive';
+  const routeReady =
+    ready &&
+    (session
+      ? !roleChecking &&
+        (isInactive ? onInactive : !onAuthScreen && !onInactive)
+      : onAuthScreen);
   const path = segments as string[];
   useRequireExec(!isInactive && isOverviewSegment(path));
   useRequireExec(!isInactive && isEventCreateSegment(path), [
@@ -165,6 +171,7 @@ function RootStack() {
           <InactiveScreen />
         </View>
       ) : null}
+      <PwaBootSplash routeReady={routeReady} skipPreload={isInactive} />
     </View>
   );
 }
@@ -193,7 +200,6 @@ export default function RootLayout() {
     <PhoneSafeArea>
       <AuthProvider>
         <RootStack />
-        <PwaBootSplash />
       </AuthProvider>
     </PhoneSafeArea>
   );

@@ -5,14 +5,18 @@ import {
   Easing,
   Image,
   Platform,
+  Pressable,
   StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useAuth } from '../../lib/auth-context';
 import { preloadAppData } from '../../lib/preload-app';
-import { colors } from '../../lib/theme';
+import { colors, radii } from '../../lib/theme';
 
 const BOOT_MS = 2500;
+const BOOT_LIMIT_MS = 10_000;
 const FADE_MS = 400;
 
 function isStandalonePwa(): boolean {
@@ -59,55 +63,102 @@ function hideHtmlSplash() {
   document.getElementById('pwa-splash')?.remove();
 }
 
-export function PwaBootSplash() {
-  const { session, ready } = useAuth();
+export function PwaBootSplash({
+  routeReady,
+  skipPreload,
+}: {
+  routeReady: boolean;
+  skipPreload: boolean;
+}) {
+  const { session, ready, restoreFailed } = useAuth();
+  const userId = session?.user.id;
+  const email = session?.user.email ?? '';
   const standalone = useSyncExternalStore(
     subscribeStandalone,
     isStandalonePwa,
     () => false
   );
   const [opacity] = useState(() => new Animated.Value(1));
+  const [startedAt] = useState(bootStartedAt);
   const [done, setDone] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [preload, setPreload] = useState<{
+    userId: string;
+    loaded: boolean;
+  } | null>(null);
   const visible = standalone && !done;
+  const needsPreload = !!userId && !skipPreload;
+  const result = needsPreload && preload?.userId === userId ? preload : null;
+  const failed = timedOut || restoreFailed || result?.loaded === false;
+  const canReveal = routeReady && (!needsPreload || result?.loaded === true);
+
+  useEffect(() => {
+    if (!ready || !userId || skipPreload) {
+      return;
+    }
+
+    let active = true;
+    const finish = (loaded: boolean) => {
+      if (active) {
+        setPreload({ userId, loaded });
+      }
+    };
+    void preloadAppData(userId, email).then(finish, () => finish(false));
+    return () => {
+      active = false;
+    };
+  }, [email, ready, skipPreload, userId]);
 
   useEffect(() => {
     if (!standalone) {
+      if (!isStandalonePwa()) {
+        hideHtmlSplash();
+      }
+      return;
+    }
+    if (done) {
+      return;
+    }
+
+    if (failed) {
+      // The HTML splash sits above React and would intercept Retry.
       hideHtmlSplash();
       return;
     }
 
-    if (ready && session?.user.id) {
-      void preloadAppData(session.user.id, session.user.email ?? '');
+    const elapsed = Date.now() - startedAt;
+    if (!canReveal) {
+      const deadline = setTimeout(
+        () => setTimedOut(true),
+        Math.max(0, BOOT_LIMIT_MS - elapsed)
+      );
+      return () => clearTimeout(deadline);
     }
-  }, [ready, session, standalone]);
 
-  useEffect(() => {
-    if (!standalone) {
-      return;
-    }
-
-    const remaining = Math.max(0, BOOT_MS - (Date.now() - bootStartedAt()));
-    const timer = setTimeout(() => {
-      fadeHtmlSplash();
-      Animated.timing(opacity, {
-        toValue: 0,
-        duration: FADE_MS,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }).start(({ finished }) => {
-        if (!finished) {
-          return;
-        }
-        hideHtmlSplash();
-        setDone(true);
-      });
-    }, remaining);
+    const timer = setTimeout(
+      () => {
+        fadeHtmlSplash();
+        Animated.timing(opacity, {
+          toValue: 0,
+          duration: FADE_MS,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: false,
+        }).start(({ finished }) => {
+          if (!finished) {
+            return;
+          }
+          hideHtmlSplash();
+          setDone(true);
+        });
+      },
+      Math.max(0, BOOT_MS - elapsed)
+    );
 
     return () => {
       clearTimeout(timer);
       opacity.stopAnimation();
     };
-  }, [opacity, standalone]);
+  }, [canReveal, done, failed, opacity, standalone, startedAt]);
 
   if (!visible) {
     return null;
@@ -122,11 +173,31 @@ export function PwaBootSplash() {
         source={require('../../public/icon.png')}
         style={styles.logo}
       />
-      <ActivityIndicator
-        color={colors.goldAccent}
-        size="large"
-        style={styles.spinner}
-      />
+      {failed ? (
+        <View style={styles.message}>
+          <Text accessibilityRole="alert" style={styles.messageText}>
+            Couldn’t finish loading. Check your connection and try again.
+          </Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => {
+              if (window.navigator.onLine !== false) {
+                window.location.reload();
+              }
+            }}
+            style={styles.retry}
+          >
+            <Text style={styles.retryText}>Retry</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <ActivityIndicator
+          accessibilityLabel="Loading PCT Zeta Pi"
+          color={colors.goldAccent}
+          size="large"
+          style={styles.spinner}
+        />
+      )}
     </Animated.View>
   );
 }
@@ -149,5 +220,27 @@ const styles = StyleSheet.create({
   },
   spinner: {
     marginTop: 24,
+  },
+  message: {
+    alignItems: 'center',
+    gap: 12,
+    marginTop: 24,
+    maxWidth: 340,
+    paddingHorizontal: 24,
+  },
+  messageText: {
+    color: colors.textOnPurple,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  retry: {
+    backgroundColor: colors.goldAccent,
+    borderRadius: radii.button,
+    paddingHorizontal: 24,
+    paddingVertical: 12,
+  },
+  retryText: {
+    color: colors.purpleDark,
+    fontWeight: '600',
   },
 });
