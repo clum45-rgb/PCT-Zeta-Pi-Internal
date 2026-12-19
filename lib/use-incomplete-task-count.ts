@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import {
   fetchIncompleteTaskCount,
   subscribeIncompleteTasks,
 } from './incomplete-task-count';
 import { supabase } from './supabase';
+
+export const IncompleteTaskCountContext = createContext(0);
 
 export function useIncompleteTaskCount(userId: string | undefined) {
   const [count, setCount] = useState(0);

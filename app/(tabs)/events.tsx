@@ -1,4 +1,11 @@
-import { useState } from 'react';
+import {
+  type ComponentRef,
+  useContext,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
@@ -9,13 +16,129 @@ import { BrandHeader } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { colors, spacing, type } from '../../lib/theme';
 import { useAllEvents } from '../../lib/use-all-events';
+import { IncompleteTaskCountContext } from '../../lib/use-incomplete-task-count';
 import { useProfile } from '../../lib/use-profile';
 import { useTasks } from '../../lib/use-tasks';
+import type { Event } from '../../types';
+
+const LIST_TOP_PADDING = 16;
+const LIST_BOTTOM_PADDING = 92;
+
+function EventsTimeline({
+  events,
+  pastEvents,
+  loading,
+  error,
+  onEventPress,
+}: {
+  events: Event[];
+  pastEvents: Event[];
+  loading: boolean;
+  error: string | null;
+  onEventPress: (eventId: string) => void;
+}) {
+  const timeline = useMemo(
+    () => [...pastEvents].reverse().concat(events),
+    [events, pastEvents]
+  );
+  const anchorIndex =
+    events.length > 0 ? pastEvents.length : Math.max(0, pastEvents.length - 1);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [historyHeight, setHistoryHeight] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [positioned, setPositioned] = useState(false);
+
+  useLayoutEffect(() => {
+    if (positioned || loading || timeline.length === 0) {
+      return;
+    }
+    if (anchorIndex > 0) {
+      // Wait until the scroll view can reach the anchor without clamping.
+      if (
+        !scrollRef.current ||
+        historyHeight === 0 ||
+        viewportHeight === 0 ||
+        contentHeight + 1 < historyHeight + viewportHeight
+      ) {
+        return;
+      }
+      scrollRef.current.scrollTo({ y: historyHeight, animated: false });
+    }
+    setPositioned(true);
+  }, [
+    anchorIndex,
+    contentHeight,
+    historyHeight,
+    loading,
+    positioned,
+    timeline.length,
+    viewportHeight,
+  ]);
+
+  function renderEvent(event: Event, index: number) {
+    return (
+      <TimelineEvent
+        event={event}
+        isLast={index === timeline.length - 1}
+        isNext={index === pastEvents.length}
+        key={event.id}
+        onPress={() => onEventPress(event.id)}
+      />
+    );
+  }
+
+  const positioning = anchorIndex > 0 && !positioned;
+
+  return (
+    <ScrollView
+      ref={scrollRef}
+      contentContainerStyle={styles.list}
+      onContentSizeChange={(_width, height) => setContentHeight(height)}
+      onLayout={({ nativeEvent }) =>
+        setViewportHeight(nativeEvent.layout.height)
+      }
+      style={positioning ? styles.positioningTimeline : undefined}
+    >
+      {anchorIndex > 0 ? (
+        <View
+          onLayout={({ nativeEvent }) =>
+            setHistoryHeight(nativeEvent.layout.height)
+          }
+        >
+          {timeline.slice(0, anchorIndex).map(renderEvent)}
+        </View>
+      ) : null}
+      <View
+        style={
+          anchorIndex > 0
+            ? {
+                minHeight: Math.max(
+                  0,
+                  viewportHeight - LIST_TOP_PADDING - LIST_BOTTOM_PADDING
+                ),
+              }
+            : undefined
+        }
+      >
+        {loading ? <Text style={styles.muted}>Loading events…</Text> : null}
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+        {!loading && !error && timeline.length === 0 ? (
+          <Text style={styles.muted}>No events.</Text>
+        ) : null}
+        {timeline
+          .slice(anchorIndex)
+          .map((event, index) => renderEvent(event, anchorIndex + index))}
+      </View>
+    </ScrollView>
+  );
+}
 
 export default function EventsScreen() {
   const { session, ready } = useAuth();
   const { canCreateEvents, canManageTasks } = useProfile();
-  const { events, error, loading } = useAllEvents();
+  const { events, pastEvents, error, loading } = useAllEvents();
+  const incompleteCount = useContext(IncompleteTaskCountContext);
   const {
     incomplete,
     completed,
@@ -81,6 +204,34 @@ export default function EventsScreen() {
       <View style={styles.toggleWrap}>
         <View style={styles.toggle}>
           <Pressable
+            accessibilityLabel={
+              incompleteCount > 0
+                ? `Tasks, ${incompleteCount} incomplete`
+                : 'Tasks'
+            }
+            accessibilityRole="tab"
+            accessibilityState={{ selected: activeTab === 'tasks' }}
+            onPress={() => selectTab('tasks')}
+            style={[
+              styles.segment,
+              activeTab === 'tasks' ? styles.segmentSelected : null,
+            ]}
+          >
+            <Text
+              style={[
+                styles.segmentLabel,
+                activeTab === 'tasks' ? styles.segmentLabelSelected : null,
+              ]}
+            >
+              Tasks
+            </Text>
+            {incompleteCount > 0 ? (
+              <Text style={styles.taskBadge}>
+                {incompleteCount > 99 ? '99+' : incompleteCount}
+              </Text>
+            ) : null}
+          </Pressable>
+          <Pressable
             accessibilityRole="tab"
             accessibilityState={{ selected: activeTab === 'events' }}
             onPress={() => selectTab('events')}
@@ -98,49 +249,22 @@ export default function EventsScreen() {
               Events
             </Text>
           </Pressable>
-          <Pressable
-            accessibilityRole="tab"
-            accessibilityState={{ selected: activeTab === 'tasks' }}
-            onPress={() => selectTab('tasks')}
-            style={[
-              styles.segment,
-              activeTab === 'tasks' ? styles.segmentSelected : null,
-            ]}
-          >
-            <Text
-              style={[
-                styles.segmentLabel,
-                activeTab === 'tasks' ? styles.segmentLabelSelected : null,
-              ]}
-            >
-              Tasks
-            </Text>
-          </Pressable>
         </View>
       </View>
 
       {activeTab === 'events' ? (
-        <ScrollView contentContainerStyle={styles.list}>
-          {loading ? <Text style={styles.muted}>Loading events…</Text> : null}
-          {error ? <Text style={styles.error}>{error}</Text> : null}
-          {!loading && !error && events.length === 0 ? (
-            <Text style={styles.muted}>No upcoming events.</Text>
-          ) : null}
-          {events.map((event, index) => (
-            <TimelineEvent
-              event={event}
-              isLast={index === events.length - 1}
-              isNext={index === 0}
-              key={event.id}
-              onPress={() =>
-                router.push({
-                  pathname: '/event/[id]',
-                  params: { id: event.id },
-                })
-              }
-            />
-          ))}
-        </ScrollView>
+        <EventsTimeline
+          error={error}
+          events={events}
+          loading={loading}
+          onEventPress={(eventId) =>
+            router.push({
+              pathname: '/event/[id]',
+              params: { id: eventId },
+            })
+          }
+          pastEvents={pastEvents}
+        />
       ) : (
         <ScrollView
           contentContainerStyle={styles.list}
@@ -245,6 +369,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
+    justifyContent: 'center',
     paddingVertical: 10,
   },
   segmentSelected: {
@@ -258,10 +385,24 @@ const styles = StyleSheet.create({
   segmentLabelSelected: {
     color: colors.textOnPurple,
   },
+  taskBadge: {
+    backgroundColor: colors.destructiveAction,
+    borderRadius: 9,
+    color: colors.textOnPurple,
+    fontSize: 11,
+    fontWeight: '600',
+    lineHeight: 16,
+    minWidth: 18,
+    paddingHorizontal: 4,
+    textAlign: 'center',
+  },
   list: {
-    paddingBottom: 92,
+    paddingBottom: LIST_BOTTOM_PADDING,
     paddingHorizontal: spacing.screen,
-    paddingTop: 16,
+    paddingTop: LIST_TOP_PADDING,
+  },
+  positioningTimeline: {
+    opacity: 0,
   },
   addButton: {
     alignItems: 'center',

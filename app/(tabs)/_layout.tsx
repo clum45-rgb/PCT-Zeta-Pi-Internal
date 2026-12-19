@@ -6,7 +6,10 @@ import Feather from '@expo/vector-icons/Feather';
 import { Avatar, PwaInstallModal } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { colors } from '../../lib/theme';
-import { useIncompleteTaskCount } from '../../lib/use-incomplete-task-count';
+import {
+  IncompleteTaskCountContext,
+  useIncompleteTaskCount,
+} from '../../lib/use-incomplete-task-count';
 import { useProfile } from '../../lib/use-profile';
 import { useTodayCalendarCount } from '../../lib/use-today-calendar-count';
 import {
@@ -99,7 +102,7 @@ export default function TabsLayout() {
   const calendarBadge = badgeLabel(todayCalendarCount);
 
   return (
-    <>
+    <IncompleteTaskCountContext.Provider value={incompleteCount}>
       <Tabs
         safeAreaInsets={mobile ? { bottom: 0 } : undefined}
         tabBar={
@@ -273,7 +276,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="profile" options={{ href: null }} />
       </Tabs>
       <PwaInstallModal enabled={Boolean(session) && !loading && !isInactive} />
-    </>
+    </IncompleteTaskCountContext.Provider>
   );
 }
 
