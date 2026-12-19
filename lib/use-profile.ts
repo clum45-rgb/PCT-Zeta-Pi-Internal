@@ -59,6 +59,80 @@ function splitLegacyName(name: string | null | undefined, email: string) {
   };
 }
 
+export async function loadProfileUser(
+  profileId: string,
+  emailFallback: string
+): Promise<User> {
+  const cacheKey = `profile:${profileId}`;
+  const nameFallback = emailFallback.split('@')[0] || 'Member';
+
+  return dedupeFetch(cacheKey, async (): Promise<User> => {
+    const query = supabase
+      .from('users')
+      .select(
+        'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
+      )
+      .eq('id', profileId)
+      .maybeSingle();
+
+    let { data } = await query;
+
+    if (!data) {
+      const fallback = await supabase
+        .from('users')
+        .select('id, email, name, role, committee, phone, created_at')
+        .eq('id', profileId)
+        .maybeSingle();
+      data = fallback.data
+        ? {
+            ...fallback.data,
+            first_name: null,
+            last_name: null,
+            avatar_url: null,
+            role_title: null,
+          }
+        : null;
+    }
+
+    const resolved: User =
+      data && isUserRole(data.role)
+        ? (() => {
+            const legacy = splitLegacyName(
+              data.name,
+              data.email ?? emailFallback
+            );
+            return {
+              id: data.id,
+              email: data.email,
+              first_name: data.first_name || legacy.first_name,
+              last_name: data.last_name ?? legacy.last_name,
+              role: data.role,
+              role_title: data.role_title?.trim() || null,
+              committee: data.committee,
+              phone: data.phone ?? null,
+              avatar_url: data.avatar_url ?? null,
+              created_at: data.created_at,
+            };
+          })()
+        : {
+            id: profileId,
+            email: emailFallback,
+            first_name: nameFallback,
+            last_name: '',
+            role: 'active',
+            role_title: null,
+            committee: null,
+            phone: null,
+            avatar_url: null,
+            created_at: '',
+          };
+
+    setCached(cacheKey, resolved);
+    setCached(`role:${profileId}`, resolved.role);
+    return resolved;
+  });
+}
+
 export function useProfile() {
   const { session } = useAuth();
   const userId = session?.user.id;
@@ -106,74 +180,10 @@ export function useProfile() {
       }
 
       const profileId = userId;
-      const cacheKey = key;
       let cancelled = false;
 
       async function load() {
-        const next = await dedupeFetch(cacheKey, async (): Promise<User> => {
-          const query = supabase
-            .from('users')
-            .select(
-              'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
-            )
-            .eq('id', profileId)
-            .maybeSingle();
-
-          let { data } = await query;
-
-          if (!data) {
-            const fallback = await supabase
-              .from('users')
-              .select('id, email, name, role, committee, phone, created_at')
-              .eq('id', profileId)
-              .maybeSingle();
-            data = fallback.data
-              ? {
-                  ...fallback.data,
-                  first_name: null,
-                  last_name: null,
-                  avatar_url: null,
-                  role_title: null,
-                }
-              : null;
-          }
-
-          const resolved: User =
-            data && isUserRole(data.role)
-              ? (() => {
-                  const legacy = splitLegacyName(
-                    data.name,
-                    data.email ?? emailFallback
-                  );
-                  return {
-                    id: data.id,
-                    email: data.email,
-                    first_name: data.first_name || legacy.first_name,
-                    last_name: data.last_name ?? legacy.last_name,
-                    role: data.role,
-                    role_title: data.role_title?.trim() || null,
-                    committee: data.committee,
-                    phone: data.phone ?? null,
-                    avatar_url: data.avatar_url ?? null,
-                    created_at: data.created_at,
-                  };
-                })()
-              : {
-                  id: profileId,
-                  email: emailFallback,
-                  first_name: nameFallback,
-                  last_name: '',
-                  role: 'active',
-                  role_title: null,
-                  committee: null,
-                  phone: null,
-                  avatar_url: null,
-                  created_at: '',
-                };
-
-          setCached(cacheKey, resolved);
-          return resolved;
-        });
+        const next = await loadProfileUser(profileId, emailFallback);
 
         if (cancelled) {
           return;
@@ -187,7 +197,7 @@ export function useProfile() {
       return () => {
         cancelled = true;
       };
-    }, [userId, key, emailFallback, nameFallback])
+    }, [userId, key, emailFallback])
   );
 
   const firstName = user?.first_name || nameFallback;

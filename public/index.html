@@ -10,7 +10,10 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="PCT Zeta Pi" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
     <meta name="theme-color" content="#2E2065" />
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="icon.png" />
@@ -29,6 +32,48 @@
         overscroll-behavior: none;
         background-color: #f3f4f6;
         touch-action: pan-x pan-y;
+      }
+      html.pwa-boot,
+      html.pwa-boot body,
+      html.pwa-boot #root {
+        background-color: #2e2065;
+      }
+      #pwa-splash {
+        display: none;
+      }
+      html.pwa-boot #pwa-splash {
+        align-items: center;
+        background-color: #2e2065;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        inset: 0;
+        justify-content: center;
+        opacity: 1;
+        position: fixed;
+        transition: opacity 400ms ease;
+        z-index: 10000;
+      }
+      html.pwa-boot-fade #pwa-splash {
+        opacity: 0;
+      }
+      html.pwa-boot #pwa-splash img {
+        height: 168px;
+        object-fit: contain;
+        width: 148px;
+      }
+      .pwa-splash-spinner {
+        animation: pwa-spin 0.8s linear infinite;
+        border: 3px solid rgba(232, 190, 61, 0.28);
+        border-radius: 50%;
+        border-top-color: #e8be3d;
+        height: 28px;
+        width: 28px;
+      }
+      @keyframes pwa-spin {
+        to {
+          transform: rotate(360deg);
+        }
       }
       /* iOS zooms the page when a focused field is under 16px. */
       input,
@@ -57,6 +102,19 @@
         }
       }
     </style>
+    <script>
+      (function () {
+        var standalone =
+          (window.matchMedia &&
+            window.matchMedia('(display-mode: standalone)').matches) ||
+          window.navigator.standalone === true;
+        if (!standalone) {
+          return;
+        }
+        document.documentElement.classList.add('pwa-boot');
+        window.__PCT_BOOT_AT = Date.now();
+      })();
+    </script>
   </head>
 
   <body>
@@ -64,5 +122,9 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
+    <div id="pwa-splash" aria-hidden="true">
+      <img alt="" src="icon.png" />
+      <div class="pwa-splash-spinner"></div>
+    </div>
   </body>
 </html>

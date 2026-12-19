@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import Feather from '@expo/vector-icons/Feather';
+import { PwaBootSplash } from '../components/ui';
 import { AuthProvider, useAuth } from '../lib/auth-context';
 import { goBack } from '../lib/go-back';
 import { colors } from '../lib/theme';
@@ -192,6 +193,7 @@ export default function RootLayout() {
     <PhoneSafeArea>
       <AuthProvider>
         <RootStack />
+        <PwaBootSplash />
       </AuthProvider>
     </PhoneSafeArea>
   );
