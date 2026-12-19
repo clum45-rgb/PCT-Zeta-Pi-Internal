@@ -86,8 +86,6 @@ export function useCurrentRole() {
       return;
     }
 
-    let cancelled = false;
-
     void dedupeFetch(key, async () => {
       const { data, error } = await supabase
         .from('users')
@@ -99,15 +97,8 @@ export function useCurrentRole() {
       }
       return { role: error ? null : (data?.role ?? null) };
     }).then(({ role }) => {
-      if (cancelled) {
-        return;
-      }
       setFetched({ userId, role });
     });
-
-    return () => {
-      cancelled = true;
-    };
   }, [userId, cacheVersion]);
 
   const role =
