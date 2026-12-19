@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { TaskForm } from '../../../components/tasks';
 import { useAuth } from '../../../lib/auth-context';
 import { getCached } from '../../../lib/cache';
+import { EVENT_TASK_ROLES } from '../../../lib/roles';
 import { fetchTaskById, updateTask } from '../../../lib/tasks';
 import { goBack } from '../../../lib/go-back';
 import { colors, spacing, type } from '../../../lib/theme';
@@ -27,7 +28,7 @@ function cachedTaskFor(
 }
 
 export default function EditTaskScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
+  const { allowed, checking } = useRequireExec(true, EVENT_TASK_ROLES);
   const { session } = useAuth();
   const userId = session?.user.id;
   const { id } = useLocalSearchParams<{ id: string }>();

@@ -122,7 +122,7 @@ export default function TabsLayout() {
                     <Pressable
                       accessibilityLabel="Open profile"
                       accessibilityRole="button"
-                      onPress={() => router.push('/profile')}
+                      onPress={() => router.push('/profile/sheet')}
                       style={({ pressed }) => [
                         styles.sidebarAvatar,
                         profileActive && styles.sidebarAvatarActive,

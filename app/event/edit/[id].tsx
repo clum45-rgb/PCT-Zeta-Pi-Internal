@@ -6,6 +6,7 @@ import { EventForm } from '../../../components/events';
 import { getCached } from '../../../lib/cache';
 import { fetchEventById, updateEvent } from '../../../lib/events';
 import { goBack } from '../../../lib/go-back';
+import { EVENT_TASK_ROLES } from '../../../lib/roles';
 import { colors, spacing, type } from '../../../lib/theme';
 import { useRequireExec } from '../../../lib/use-require-exec';
 import type { Event, EventWriteInput, RsvpMember } from '../../../types';
@@ -29,7 +30,7 @@ function cachedEventFor(id: string | undefined): Event | null {
 }
 
 export default function EditEventScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
+  const { allowed, checking } = useRequireExec(true, EVENT_TASK_ROLES);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const [event, setEvent] = useState<Event | null>(() => cachedEventFor(id));

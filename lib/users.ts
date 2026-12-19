@@ -3,6 +3,7 @@ import type { UserRole } from '../types';
 import { invalidateCache } from './cache';
 import { isCommittee, type Committee } from './committees';
 import { displayName } from './dates';
+import { isUserRole } from './roles';
 import { supabase } from './supabase';
 
 export type AdminMember = {
@@ -14,17 +15,6 @@ export type AdminMember = {
   committee: Committee | null;
   avatar_url: string | null;
 };
-
-function isUserRole(value: string): value is UserRole {
-  return (
-    value === 'inactive' ||
-    value === 'pledge' ||
-    value === 'active' ||
-    value === 'leadership' ||
-    value === 'exec' ||
-    value === 'admin'
-  );
-}
 
 function namesFromRow(row: {
   first_name?: string | null;
@@ -104,18 +94,21 @@ export async function updateUserProfile(
     payload.avatar_url = updates.avatar_url;
   }
 
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('users')
     .update(payload)
-    .eq('id', userId);
+    .eq('id', userId)
+    .select('id')
+    .maybeSingle();
 
-  if (!error) {
-    invalidateCache(`profile:${userId}`);
-    invalidateCache('admin:members');
-    invalidateCache('attendance:');
-    invalidateCache('event:');
+  if (error || !data) {
+    return error?.message ?? 'Could not save your profile.';
   }
-  return error?.message ?? null;
+  invalidateCache(`profile:${userId}`);
+  invalidateCache('admin:members');
+  invalidateCache('attendance:');
+  invalidateCache('event:');
+  return null;
 }
 
 export async function setRoleTitle(
@@ -196,9 +189,8 @@ export async function setUserCommittee(
   if (error) {
     return error.message;
   }
-  const saved = data?.committee ?? null;
-  if (saved !== committee) {
-    return 'Only an admin can change committees.';
+  if (!data || data.committee !== committee) {
+    return 'Could not save this committee assignment.';
   }
   invalidateCache(`profile:${userId}`);
   invalidateCache('admin:members');

@@ -6,14 +6,17 @@ import {
   AttendanceStatStrip,
   MemberAttendanceHeader,
 } from '../../components/attendance';
+import { PledgeDisciplineSection } from '../../components/members/pledge-discipline-section';
+import { useAuth } from '../../lib/auth-context';
 import { displayName, initialsFromNames } from '../../lib/dates';
+import { formatRoleTitle } from '../../lib/roles';
 import { useMemberAttendance } from '../../lib/use-member-attendance';
 import { useRequireExec } from '../../lib/use-require-exec';
 import { colors, spacing, type } from '../../lib/theme';
-import { formatRoleTitle } from '../../lib/use-profile';
 
 export default function MemberAttendanceScreen() {
-  const { allowed, checking } = useRequireExec(true);
+  const { allowed, checking, role } = useRequireExec(true);
+  const { session } = useAuth();
   const { userId } = useLocalSearchParams<{ userId: string }>();
   const router = useRouter();
   const { member, absences, lates, loading, error, savingId, toggleExcused } =
@@ -48,6 +51,7 @@ export default function MemberAttendanceScreen() {
       <StatusBar style="light" />
       <ScrollView
         contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <MemberAttendanceHeader
@@ -58,12 +62,25 @@ export default function MemberAttendanceScreen() {
           onBack={() => router.replace('/overview')}
           role={formatRoleTitle(member.role, member.role_title)}
         />
-        <AttendanceStatStrip
-          absent={member.unexcusedAbsent}
-          late={member.unexcusedLate}
-        />
-        {error ? <Text style={styles.error}>{error}</Text> : null}
         <View style={styles.body}>
+          {role === 'pledge_ed' &&
+          member.role === 'pledge' &&
+          member.id === userId &&
+          session ? (
+            <PledgeDisciplineSection
+              canIssue
+              key={`${session.user.id}:${member.id}`}
+              pledgeId={member.id}
+            />
+          ) : null}
+          <Text accessibilityRole="header" style={styles.heading}>
+            Attendance
+          </Text>
+          <AttendanceStatStrip
+            absent={member.unexcusedAbsent}
+            late={member.unexcusedLate}
+          />
+          {error ? <Text style={styles.error}>{error}</Text> : null}
           <AttendanceSection
             accent="absent"
             onToggle={toggleExcused}
@@ -95,6 +112,12 @@ const styles = StyleSheet.create({
   body: {
     paddingHorizontal: spacing.screen,
   },
+  heading: {
+    color: colors.textPrimary,
+    ...type.cardTitle,
+    marginBottom: 10,
+    marginTop: 16,
+  },
   state: {
     color: colors.textMuted,
     ...type.body,
@@ -103,7 +126,6 @@ const styles = StyleSheet.create({
   error: {
     color: colors.destructiveText,
     ...type.meta,
-    marginHorizontal: spacing.screen,
     marginTop: 8,
   },
 });

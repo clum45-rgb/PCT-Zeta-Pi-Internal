@@ -12,8 +12,8 @@ import {
 } from '../../lib/cache';
 import { COMMITTEES, type Committee } from '../../lib/committees';
 import { displayName, initialsFromNames } from '../../lib/dates';
+import { canEditRoleTitle, formatRole } from '../../lib/roles';
 import { colors, radii, spacing, type } from '../../lib/theme';
-import { formatRole } from '../../lib/use-profile';
 import {
   deleteUser,
   fetchAdminMembers,
@@ -34,6 +34,7 @@ const ROLES: Exclude<UserRole, 'admin'>[] = [
   'active',
   'leadership',
   'exec',
+  'pledge_ed',
 ];
 
 const ADMIN_MEMBERS_KEY = 'admin:members';
@@ -123,16 +124,11 @@ export function MemberSection() {
     }
 
     const previous = member.role;
-    const previousTitle = member.role_title;
-    const nextTitle =
-      role === 'leadership' || role === 'exec' ? previousTitle : null;
     setSavingId(member.id);
     setOpenRoleId(null);
     setError(null);
     setMembers((current) =>
-      current.map((row) =>
-        row.id === member.id ? { ...row, role, role_title: nextTitle } : row
-      )
+      current.map((row) => (row.id === member.id ? { ...row, role } : row))
     );
 
     const roleError = await setUserRole(member.id, role);
@@ -140,9 +136,7 @@ export function MemberSection() {
     if (roleError) {
       setMembers((current) =>
         current.map((row) =>
-          row.id === member.id
-            ? { ...row, role: previous, role_title: previousTitle }
-            : row
+          row.id === member.id ? { ...row, role: previous } : row
         )
       );
       setError(roleError);
@@ -255,7 +249,7 @@ export function MemberSection() {
                       <Text numberOfLines={1} style={styles.name}>
                         {fullName}
                       </Text>
-                      {member.role_title ? (
+                      {member.role_title && canEditRoleTitle(member.role) ? (
                         <Text numberOfLines={1} style={styles.roleTitle}>
                           {member.role_title}
                         </Text>

@@ -6,11 +6,11 @@ import type {
   TaskCompletion,
   TaskItem,
   TaskWriteInput,
-  UserRole,
 } from '../types';
 import { invalidateCache, removeCache } from './cache';
 import { displayName } from './dates';
 import { notifyIncompleteTasksChanged } from './incomplete-task-count';
+import { isUserRole } from './roles';
 import { supabase } from './supabase';
 
 const TASK_COLUMNS = 'id, title, description, due_date, created_by, created_at';
@@ -24,17 +24,6 @@ type NameRow = {
   last_name?: string | null;
   name?: string | null;
 };
-
-function isUserRole(value: string): value is UserRole {
-  return (
-    value === 'inactive' ||
-    value === 'pledge' ||
-    value === 'active' ||
-    value === 'leadership' ||
-    value === 'exec' ||
-    value === 'admin'
-  );
-}
 
 function namesFromRow(row: NameRow): { first_name: string; last_name: string } {
   const legacy = row.name?.trim().split(/\s+/) ?? [];

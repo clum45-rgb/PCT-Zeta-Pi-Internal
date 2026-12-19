@@ -21,6 +21,7 @@ const ROLE_FILTERS: { id: RoleFilter; label: string }[] = [
   { id: 'active', label: 'Active' },
   { id: 'leadership', label: 'Leadership' },
   { id: 'exec', label: 'Exec' },
+  { id: 'pledge_ed', label: 'Pledge Ed' },
 ];
 
 export type MemberSelectorItem = {

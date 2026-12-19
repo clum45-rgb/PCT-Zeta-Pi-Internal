@@ -39,11 +39,11 @@ export default function DashboardScreen() {
           right={
             mobile ? (
               <Pressable
-                onPress={() => router.push('/profile')}
+                onPress={() => router.push('/profile/sheet')}
                 accessibilityRole="button"
                 accessibilityLabel="Open profile"
               >
-                <Avatar imageUri={avatarUrl} initials={initials} />
+                <Avatar imageUri={avatarUrl} initials={initials} size={52} />
               </Pressable>
             ) : undefined
           }

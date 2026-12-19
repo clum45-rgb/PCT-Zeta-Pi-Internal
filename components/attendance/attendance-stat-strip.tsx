@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { cardShadow, colors, radii, spacing, type } from '../../lib/theme';
+import { cardShadow, colors, radii, type } from '../../lib/theme';
 
 type AttendanceStatStripProps = {
   absent: number;
@@ -34,8 +34,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     ...cardShadow,
     flexDirection: 'row',
-    marginHorizontal: spacing.screen,
-    marginTop: -28,
     paddingVertical: 14,
   },
   column: {
@@ -66,7 +64,6 @@ const styles = StyleSheet.create({
   caption: {
     color: colors.textMuted,
     ...type.meta,
-    marginHorizontal: spacing.screen,
     marginTop: 8,
   },
 });

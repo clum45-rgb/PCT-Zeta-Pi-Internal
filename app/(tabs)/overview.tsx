@@ -55,7 +55,11 @@ function OverviewContent() {
             value={query}
           />
         </View>
-        <AttendanceFilterChips onChange={setFilter} value={filter} />
+        <AttendanceFilterChips
+          onChange={setFilter}
+          showPledgeFilter
+          value={filter}
+        />
       </View>
       {error ? <Text style={styles.error}>{error}</Text> : null}
       <FlatList

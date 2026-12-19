@@ -20,6 +20,7 @@ const MEMBERS_CACHE_KEY = 'admin:members';
 
 const ROLE_SECTIONS: { role: Exclude<UserRole, 'admin'>; label: string }[] = [
   { role: 'exec', label: 'Executive Board' },
+  { role: 'pledge_ed', label: 'Pledge Ed' },
   { role: 'leadership', label: 'Leadership' },
   { role: 'active', label: 'Actives' },
   { role: 'pledge', label: 'Pledges' },

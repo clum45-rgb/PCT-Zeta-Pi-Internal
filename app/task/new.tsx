@@ -4,12 +4,13 @@ import { goBack } from '../../lib/go-back';
 import { StatusBar } from 'expo-status-bar';
 import { TaskForm } from '../../components/tasks';
 import { useAuth } from '../../lib/auth-context';
+import { EVENT_TASK_ROLES } from '../../lib/roles';
 import { createTask } from '../../lib/tasks';
 import { useRequireExec } from '../../lib/use-require-exec';
 import type { TaskWriteInput } from '../../types';
 
 export default function NewTaskScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
+  const { allowed, checking } = useRequireExec(true, EVENT_TASK_ROLES);
   const { session, ready } = useAuth();
   const userId = session?.user.id;
   const router = useRouter();

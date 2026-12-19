@@ -7,8 +7,8 @@ type AttendanceSectionProps = {
   title: string;
   accent: 'absent' | 'late';
   records: AttendanceRecord[];
-  savingId: string | null;
-  onToggle: (recordId: string) => void;
+  savingId?: string | null;
+  onToggle?: (recordId: string) => void;
 };
 
 export function AttendanceSection({
@@ -36,7 +36,7 @@ export function AttendanceSection({
           <AttendanceRecordCard
             disabled={savingId === record.id}
             key={record.id}
-            onToggle={() => onToggle(record.id)}
+            onToggle={onToggle ? () => onToggle(record.id) : undefined}
             record={record}
           />
         ))

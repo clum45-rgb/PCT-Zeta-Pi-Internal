@@ -3,6 +3,7 @@ import { dedupeFetch, setCached } from './cache';
 import { fetchAllEvents, fetchPastEvents, fetchUpcomingEvents } from './events';
 import { fetchIncompleteTaskCount } from './incomplete-task-count';
 import { fetchChapterQuarter } from './quarter';
+import { EXEC_ROLES } from './roles';
 import { fetchTasks } from './tasks';
 import { loadProfileUser } from './use-profile';
 import { fetchAdminMembers } from './users';
@@ -56,7 +57,7 @@ export async function preloadAppData(
     }),
     fetchIncompleteTaskCount(userId),
     profile.then(({ role }) => {
-      if (role === 'exec' || role === 'admin') {
+      if (EXEC_ROLES.includes(role)) {
         return dedupeFetch('attendance:overview', async () => {
           const fetched = await fetchAttendanceOverview();
           if (!fetched.error) {

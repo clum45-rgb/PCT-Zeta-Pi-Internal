@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
-import type { User, UserRole } from '../types';
+import type { User } from '../types';
 import {
   dedupeFetch,
   getCached,
@@ -9,43 +9,18 @@ import {
   subscribeCache,
 } from './cache';
 import { displayName, initialsFromNames } from './dates';
+import { EVENT_TASK_ROLES, EXEC_ROLES, isUserRole } from './roles';
 import { supabase } from './supabase';
 import { useAuth } from './auth-context';
 
-const ROLE_LABELS: Record<UserRole, string> = {
-  inactive: 'Inactive',
-  pledge: 'Pledge',
-  active: 'Active',
-  leadership: 'Leadership',
-  exec: 'Exec',
-  admin: 'Admin',
+const PROFILE_COLUMNS =
+  'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at';
+const EMPTY_CHAPTER_DETAILS = {
+  pledge_class: null,
+  family_line: null,
+  graduation: null,
+  hometown: null,
 };
-
-function isUserRole(value: string): value is UserRole {
-  return (
-    value === 'inactive' ||
-    value === 'pledge' ||
-    value === 'active' ||
-    value === 'leadership' ||
-    value === 'exec' ||
-    value === 'admin'
-  );
-}
-
-export function formatRole(role: UserRole): string {
-  return ROLE_LABELS[role];
-}
-
-export function formatRoleTitle(
-  role: UserRole,
-  roleTitle?: string | null
-): string {
-  const title = roleTitle?.trim();
-  if ((role === 'leadership' || role === 'exec') && title) {
-    return title;
-  }
-  return formatRole(role);
-}
 
 function splitLegacyName(name: string | null | undefined, email: string) {
   const fallback = email.split('@')[0] || 'Member';
@@ -67,15 +42,27 @@ export async function loadProfileUser(
   const nameFallback = emailFallback.split('@')[0] || 'Member';
 
   return dedupeFetch(cacheKey, async (): Promise<User> => {
-    const query = supabase
+    const result = await supabase
       .from('users')
       .select(
-        'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
+        `${PROFILE_COLUMNS}, pledge_class, family_line, graduation, hometown`
       )
       .eq('id', profileId)
       .maybeSingle();
 
-    let { data } = await query;
+    let { data } = result;
+
+    // Keep serving the existing profile fields during a staggered DB rollout.
+    if (result.error?.code === '42703' || result.error?.code === 'PGRST204') {
+      const previous = await supabase
+        .from('users')
+        .select(PROFILE_COLUMNS)
+        .eq('id', profileId)
+        .maybeSingle();
+      data = previous.data
+        ? { ...previous.data, ...EMPTY_CHAPTER_DETAILS }
+        : null;
+    }
 
     if (!data) {
       const fallback = await supabase
@@ -90,6 +77,7 @@ export async function loadProfileUser(
             last_name: null,
             avatar_url: null,
             role_title: null,
+            ...EMPTY_CHAPTER_DETAILS,
           }
         : null;
     }
@@ -109,6 +97,10 @@ export async function loadProfileUser(
               role: data.role,
               role_title: data.role_title?.trim() || null,
               committee: data.committee,
+              pledge_class: data.pledge_class ?? null,
+              family_line: data.family_line ?? null,
+              graduation: data.graduation ?? null,
+              hometown: data.hometown ?? null,
               phone: data.phone ?? null,
               avatar_url: data.avatar_url ?? null,
               created_at: data.created_at,
@@ -122,6 +114,7 @@ export async function loadProfileUser(
             role: 'active',
             role_title: null,
             committee: null,
+            ...EMPTY_CHAPTER_DETAILS,
             phone: null,
             avatar_url: null,
             created_at: '',
@@ -202,6 +195,8 @@ export function useProfile() {
 
   const firstName = user?.first_name || nameFallback;
   const lastName = user?.last_name ?? '';
+  const role = user?.role ?? 'active';
+  const canManageEventsAndTasks = EVENT_TASK_ROLES.includes(role);
 
   return {
     user,
@@ -211,17 +206,11 @@ export function useProfile() {
     fullName: displayName(firstName, lastName),
     initials: initialsFromNames(firstName, lastName),
     avatarUrl: user?.avatar_url ?? null,
-    role: user?.role ?? 'active',
-    isInactive: user?.role === 'inactive',
-    isExec: user?.role === 'exec' || user?.role === 'admin',
-    isAdmin: user?.role === 'admin',
-    canCreateEvents:
-      user?.role === 'exec' ||
-      user?.role === 'leadership' ||
-      user?.role === 'admin',
-    canManageTasks:
-      user?.role === 'exec' ||
-      user?.role === 'leadership' ||
-      user?.role === 'admin',
+    role,
+    isInactive: role === 'inactive',
+    isExec: EXEC_ROLES.includes(role),
+    isAdmin: role === 'admin',
+    canCreateEvents: canManageEventsAndTasks,
+    canManageTasks: canManageEventsAndTasks,
   };
 }

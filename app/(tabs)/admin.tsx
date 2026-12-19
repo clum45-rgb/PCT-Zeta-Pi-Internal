@@ -157,11 +157,10 @@ function AdminQuarterForm() {
         {step === 'warn' ? (
           <View style={styles.card}>
             <Text style={styles.warning}>
-              This will clear out all past events and attendance, and bring all
-              users to a clean slate.
+              This will clear out all events, attendance, and tasks.
             </Text>
             <Text style={styles.helper}>
-              Tasks are cleared too. Member accounts stay. The new quarter will
+              Member accounts, strikes, and warnings stay. The new quarter will
               be {nextLabel}.
             </Text>
             <Pressable onPress={() => setStep('confirm')} style={styles.button}>

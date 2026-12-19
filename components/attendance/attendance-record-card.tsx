@@ -8,7 +8,7 @@ import { AttendanceReasonModal } from './attendance-reason-modal';
 type AttendanceRecordCardProps = {
   record: AttendanceRecord;
   disabled?: boolean;
-  onToggle: () => void;
+  onToggle?: () => void;
 };
 
 export function AttendanceRecordCard({
@@ -47,15 +47,17 @@ export function AttendanceRecordCard({
         <Text style={record.excused ? styles.excused : styles.unexcused}>
           {record.excused ? 'Excused' : 'Unexcused'}
         </Text>
-        <Pressable
-          disabled={disabled}
-          onPress={onToggle}
-          style={[styles.button, disabled ? styles.disabled : null]}
-        >
-          <Text style={styles.buttonLabel}>
-            {record.excused ? 'Mark unexcused' : 'Mark excused'}
-          </Text>
-        </Pressable>
+        {onToggle ? (
+          <Pressable
+            disabled={disabled}
+            onPress={onToggle}
+            style={[styles.button, disabled ? styles.disabled : null]}
+          >
+            <Text style={styles.buttonLabel}>
+              {record.excused ? 'Mark unexcused' : 'Mark excused'}
+            </Text>
+          </Pressable>
+        ) : null}
       </View>
     </View>
   );

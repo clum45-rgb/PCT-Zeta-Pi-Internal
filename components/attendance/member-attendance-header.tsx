@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.purplePrimary,
     borderBottomLeftRadius: radii.banner,
     borderBottomRightRadius: radii.banner,
-    paddingBottom: 48,
+    paddingBottom: 20,
     paddingHorizontal: spacing.screen,
   },
   topRow: {

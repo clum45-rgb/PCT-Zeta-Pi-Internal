@@ -1,5 +1,11 @@
 export type UserRole =
-  'inactive' | 'pledge' | 'active' | 'leadership' | 'exec' | 'admin';
+  | 'inactive'
+  | 'pledge'
+  | 'active'
+  | 'leadership'
+  | 'exec'
+  | 'pledge_ed'
+  | 'admin';
 
 export type User = {
   id: string;
@@ -9,6 +15,10 @@ export type User = {
   role: UserRole;
   role_title: string | null;
   committee: string | null;
+  pledge_class: string | null;
+  family_line: string | null;
+  graduation: string | null;
+  hometown: string | null;
   phone: string | null;
   avatar_url: string | null;
   created_at: string;

@@ -6,7 +6,7 @@ import type { AssignableMember } from '../../types';
 import { displayName, initialsFromNames } from '../../lib/dates';
 import { fetchAssignableMembers } from '../../lib/tasks';
 import { colors, type } from '../../lib/theme';
-import { formatRoleTitle } from '../../lib/use-profile';
+import { formatRoleTitle } from '../../lib/roles';
 import { Avatar } from '../ui/avatar';
 
 type AssigneePickerProps = {

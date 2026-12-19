@@ -5,11 +5,12 @@ import { EventForm } from '../../components/events';
 import { useAuth } from '../../lib/auth-context';
 import { createEvent } from '../../lib/events';
 import { goBack } from '../../lib/go-back';
+import { EVENT_TASK_ROLES } from '../../lib/roles';
 import { useRequireExec } from '../../lib/use-require-exec';
 import type { EventWriteInput } from '../../types';
 
 export default function NewEventScreen() {
-  const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
+  const { allowed, checking } = useRequireExec(true, EVENT_TASK_ROLES);
   const { session, ready } = useAuth();
   const userId = session?.user.id;
   const router = useRouter();

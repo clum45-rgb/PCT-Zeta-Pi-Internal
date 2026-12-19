@@ -10,7 +10,11 @@ import {
 import { useAuth } from '../../lib/auth-context';
 import { initialsFromNames } from '../../lib/dates';
 import { goBack } from '../../lib/go-back';
-import { pickProfilePhoto, uploadProfilePhoto } from '../../lib/photos';
+import {
+  pickProfilePhoto,
+  removeProfilePhoto,
+  uploadProfilePhoto,
+} from '../../lib/photos';
 import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
 import { updateUserProfile } from '../../lib/users';
@@ -95,9 +99,12 @@ function EditProfileForm({ user, userId }: { user: User; userId: string }) {
       return;
     }
 
+    if (photoDirty && avatarUrl !== user.avatar_url) {
+      void removeProfilePhoto(userId, user.avatar_url);
+    }
     setStatus('Saved.');
     setTimeout(() => {
-      goBack('/profile');
+      goBack('/profile/settings');
     }, 600);
   }
 
@@ -113,7 +120,7 @@ function EditProfileForm({ user, userId }: { user: User; userId: string }) {
     <View style={styles.screen}>
       <StatusBar style="dark" />
       <EditNavBar
-        onBack={() => goBack('/profile')}
+        onBack={() => goBack('/profile/settings')}
         onSave={handleSave}
         saveDisabled={saveDisabled}
         title="Edit profile"

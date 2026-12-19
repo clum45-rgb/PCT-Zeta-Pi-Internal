@@ -12,7 +12,7 @@ import {
 import { displayName } from './dates';
 import { supabase } from './supabase';
 
-export type AttendanceFilter = 'all' | 'absences' | 'lates';
+export type AttendanceFilter = 'all' | 'pledges' | 'absences' | 'lates';
 
 const CACHE_KEY = 'attendance:overview';
 
@@ -103,6 +103,9 @@ export function useAttendanceOverview() {
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return members.filter((member) => {
+      if (filter === 'pledges' && member.role !== 'pledge') {
+        return false;
+      }
       if (filter === 'absences' && !member.hasAbsent) {
         return false;
       }

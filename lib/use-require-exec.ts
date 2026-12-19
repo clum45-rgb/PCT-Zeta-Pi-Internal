@@ -9,9 +9,8 @@ import {
   setCached,
   subscribeCache,
 } from './cache';
+import { EXEC_ROLES, isUserRole } from './roles';
 import { supabase } from './supabase';
-
-const EXEC_ONLY: UserRole[] = ['exec', 'admin'];
 
 export function isOverviewSegment(segments: string[]): boolean {
   return (
@@ -110,14 +109,15 @@ export function useCurrentRole() {
   return { role, checking };
 }
 
-export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
+export function useRequireExec(
+  active = true,
+  roles: readonly UserRole[] = EXEC_ROLES
+) {
   const { session } = useAuth();
   const { role, checking } = useCurrentRole();
   const router = useRouter();
   const userId = session?.user.id;
-  const rolesKey = roles.join(',');
-  const allowed =
-    !!userId && typeof role === 'string' && rolesKey.split(',').includes(role);
+  const allowed = !!userId && isUserRole(role) && roles.includes(role);
 
   useEffect(() => {
     if (!active || checking || allowed) {
@@ -126,5 +126,5 @@ export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
     router.replace('/');
   }, [active, allowed, checking, router]);
 
-  return { allowed, checking };
+  return { allowed, checking, role };
 }

@@ -1,21 +1,7 @@
-import type {
-  AttendanceRecord,
-  MemberAttendanceSummary,
-  UserRole,
-} from '../types';
+import type { AttendanceRecord, MemberAttendanceSummary } from '../types';
 import { invalidateCache } from './cache';
+import { isUserRole } from './roles';
 import { supabase } from './supabase';
-
-function isUserRole(value: string): value is UserRole {
-  return (
-    value === 'inactive' ||
-    value === 'pledge' ||
-    value === 'active' ||
-    value === 'leadership' ||
-    value === 'exec' ||
-    value === 'admin'
-  );
-}
 
 type EventEmbed = {
   title?: string | null;

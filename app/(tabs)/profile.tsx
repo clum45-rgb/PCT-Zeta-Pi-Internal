@@ -1,24 +1,30 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import Feather from '@expo/vector-icons/Feather';
-import {
-  ProfileHeader,
-  ProfileStatStrip,
-  SettingsGroup,
-} from '../../components/profile';
+import { PledgeDisciplineSection } from '../../components/members/pledge-discipline-section';
+import { ProfileHeader, ProfileStatStrip } from '../../components/profile';
+import { ProfileAttendance } from '../../components/profile/profile-attendance';
 import { useAuth } from '../../lib/auth-context';
-import { supabase } from '../../lib/supabase';
-import { colors } from '../../lib/theme';
+import { canEditRoleTitle, formatRole, formatRoleTitle } from '../../lib/roles';
+import { colors, radii, spacing, type } from '../../lib/theme';
 import { setRoleTitle } from '../../lib/users';
-import { formatRole, formatRoleTitle, useProfile } from '../../lib/use-profile';
+import { useProfile } from '../../lib/use-profile';
+
+type ProfileTab = 'attendance' | 'pledge';
+
+const PROFILE_TABS: { id: ProfileTab; label: string }[] = [
+  { id: 'attendance', label: 'Attendance' },
+  { id: 'pledge', label: 'Pledge' },
+];
 
 export default function ProfileScreen() {
   const { session, ready } = useAuth();
   const { user, initials, fullName, avatarUrl } = useProfile();
   const router = useRouter();
-  const canEditRole = user?.role === 'leadership' || user?.role === 'exec';
+  const { tab } = useLocalSearchParams<{ tab?: ProfileTab }>();
+  const canEditRole = canEditRoleTitle(user?.role);
+  const selectedTab = tab === 'pledge' ? 'pledge' : 'attendance';
   const [editingRole, setEditingRole] = useState(false);
   const [roleDraft, setRoleDraft] = useState('');
   const [savedTitle, setSavedTitle] = useState<{
@@ -39,6 +45,7 @@ export default function ProfileScreen() {
   const email = user?.email ?? session.user.email ?? '';
   const role = user ? formatRoleTitle(user.role, roleTitle) : 'Active';
   const committee = user?.committee?.trim() || '—';
+  const isPledge = user?.id === session.user.id && user.role === 'pledge';
 
   async function saveRoleTitle() {
     setSavingRole(true);
@@ -68,6 +75,7 @@ export default function ProfileScreen() {
           imageUri={avatarUrl}
           initials={initials}
           name={fullName}
+          onOpenSettings={() => router.navigate('/profile/sheet')}
           phone={phone}
         />
         <ProfileStatStrip
@@ -91,48 +99,42 @@ export default function ProfileScreen() {
           rolePlaceholder={user ? formatRole(user.role) : 'Role'}
           savingRole={savingRole}
         />
-        <SettingsGroup
-          rows={[
-            {
-              icon: 'user',
-              label: 'Edit profile',
-              onPress: () => router.push('/profile/edit'),
-            },
-            {
-              icon: 'bell',
-              label: 'Notifications',
-              onPress: () => router.push('/account/notifications'),
-            },
-            {
-              icon: 'lock',
-              label: 'Privacy',
-              onPress: () => router.push('/account/privacy'),
-            },
-          ]}
-          title="Account"
-        />
-        <SettingsGroup
-          rows={[
-            {
-              icon: 'help-circle',
-              label: 'Help',
-              onPress: () => router.push('/support/help'),
-            },
-            {
-              icon: 'file-text',
-              label: 'Chapter handbook',
-              onPress: () => router.push('/support/handbook'),
-            },
-          ]}
-          title="Support"
-        />
-        <Pressable
-          onPress={() => supabase.auth.signOut()}
-          style={styles.signOut}
-        >
-          <Feather color={colors.destructiveText} name="log-out" size={16} />
-          <Text style={styles.signOutText}>Sign out</Text>
-        </Pressable>
+        {isPledge ? (
+          <View accessibilityRole="tablist" style={styles.tabs}>
+            {PROFILE_TABS.map((tab) => {
+              const selected = tab.id === selectedTab;
+              return (
+                <Pressable
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  key={tab.id}
+                  onPress={() => router.setParams({ tab: tab.id })}
+                  style={[styles.tab, selected && styles.selectedTab]}
+                >
+                  <Text
+                    style={[styles.tabLabel, selected && styles.selectedLabel]}
+                  >
+                    {tab.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : (
+          <Text accessibilityRole="header" style={styles.attendanceHeading}>
+            Attendance
+          </Text>
+        )}
+        {isPledge && selectedTab === 'pledge' ? (
+          <View style={styles.discipline}>
+            <PledgeDisciplineSection
+              key={session.user.id}
+              pledgeId={session.user.id}
+            />
+          </View>
+        ) : (
+          <ProfileAttendance key={session.user.id} userId={session.user.id} />
+        )}
       </ScrollView>
     </View>
   );
@@ -146,22 +148,42 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: 40,
   },
-  signOut: {
-    alignItems: 'center',
-    backgroundColor: colors.surfaceCard,
-    borderColor: colors.borderDefault,
-    borderRadius: 10,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'center',
-    marginHorizontal: 16,
-    marginTop: 20,
-    paddingVertical: 14,
+  attendanceHeading: {
+    color: colors.textPrimary,
+    ...type.cardTitle,
+    marginHorizontal: spacing.screen,
+    marginTop: 16,
   },
-  signOutText: {
-    color: colors.destructiveText,
-    fontSize: 15,
-    fontWeight: '500',
+  tabs: {
+    backgroundColor: colors.surfaceCardAlt,
+    borderRadius: radii.input,
+    flexDirection: 'row',
+    gap: 2,
+    marginHorizontal: spacing.screen,
+    marginTop: 16,
+    padding: 3,
+  },
+  tab: {
+    borderRadius: radii.input - 3,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 40,
+    paddingHorizontal: 4,
+    paddingVertical: 6,
+  },
+  selectedTab: {
+    backgroundColor: colors.purplePrimary,
+  },
+  tabLabel: {
+    color: colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  selectedLabel: {
+    color: colors.textOnPurple,
+  },
+  discipline: {
+    paddingHorizontal: spacing.screen,
   },
 });

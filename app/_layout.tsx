@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from '../lib/auth-context';
 import { goBack } from '../lib/go-back';
 import { colors } from '../lib/theme';
 import { PhoneSafeArea } from '../lib/phone-safe-area';
+import { EVENT_TASK_ROLES } from '../lib/roles';
 import {
   isEventCreateSegment,
   isOverviewSegment,
@@ -49,16 +50,8 @@ function RootStack() {
       : onAuthScreen);
   const path = segments as string[];
   useRequireExec(!isInactive && isOverviewSegment(path));
-  useRequireExec(!isInactive && isEventCreateSegment(path), [
-    'exec',
-    'leadership',
-    'admin',
-  ]);
-  useRequireExec(!isInactive && isTaskCreateSegment(path), [
-    'exec',
-    'leadership',
-    'admin',
-  ]);
+  useRequireExec(!isInactive && isEventCreateSegment(path), EVENT_TASK_ROLES);
+  useRequireExec(!isInactive && isTaskCreateSegment(path), EVENT_TASK_ROLES);
 
   useEffect(() => {
     if (!ready) {
@@ -131,11 +124,28 @@ function RootStack() {
         />
         <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
         <Stack.Screen
+          name="profile/sheet"
+          options={{
+            animation: 'slide_from_bottom',
+            contentStyle: { backgroundColor: 'transparent' },
+            headerShown: false,
+            presentation: 'transparentModal',
+          }}
+        />
+        <Stack.Screen
+          name="profile/settings"
+          options={{
+            title: 'Settings',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/profile" />,
+          }}
+        />
+        <Stack.Screen
           name="account/notifications"
           options={{
             title: 'Notifications',
             headerBackVisible: false,
-            headerLeft: () => <StackBackButton fallback="/profile" />,
+            headerLeft: () => <StackBackButton fallback="/profile/sheet" />,
           }}
         />
         <Stack.Screen
@@ -143,7 +153,7 @@ function RootStack() {
           options={{
             title: 'Privacy',
             headerBackVisible: false,
-            headerLeft: () => <StackBackButton fallback="/profile" />,
+            headerLeft: () => <StackBackButton fallback="/profile/sheet" />,
           }}
         />
         <Stack.Screen
@@ -151,7 +161,7 @@ function RootStack() {
           options={{
             title: 'Help',
             headerBackVisible: false,
-            headerLeft: () => <StackBackButton fallback="/profile" />,
+            headerLeft: () => <StackBackButton fallback="/profile/sheet" />,
           }}
         />
         <Stack.Screen
@@ -159,7 +169,7 @@ function RootStack() {
           options={{
             title: 'Chapter handbook',
             headerBackVisible: false,
-            headerLeft: () => <StackBackButton fallback="/profile" />,
+            headerLeft: () => <StackBackButton fallback="/profile/sheet" />,
           }}
         />
       </Stack>
