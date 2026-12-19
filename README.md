@@ -1,4 +1,4 @@
-# PCT Chapter App
+# PCT Zeta Pi
 
 Internal event and attendance management app for Phi Chi Theta Zeta Pi (70+ members).
 

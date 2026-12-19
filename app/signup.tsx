@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
@@ -59,7 +66,12 @@ export default function SignupScreen() {
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>PCT Chapter App</Text>
+      <Image
+        accessibilityLabel="PCT Zeta Pi"
+        source={require('../public/icon.png')}
+        style={styles.logo}
+      />
+      <Text style={styles.title}>PCT Zeta Pi</Text>
       <Text style={styles.subtitle}>
         Create an account with your @{ALLOWED_EMAIL_DOMAIN} email.
       </Text>
@@ -118,15 +130,23 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 16,
   },
+  logo: {
+    alignSelf: 'center',
+    height: 112,
+    marginBottom: 4,
+    width: 98,
+  },
   title: {
     color: colors.textPrimary,
     fontSize: 17,
     fontWeight: '500',
+    textAlign: 'center',
   },
   subtitle: {
     color: colors.textSecondary,
     ...type.body,
     marginBottom: 8,
+    textAlign: 'center',
   },
   input: {
     backgroundColor: colors.surfaceCard,

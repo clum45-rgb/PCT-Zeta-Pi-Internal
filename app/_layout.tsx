@@ -142,7 +142,7 @@ function RootStack() {
         <Stack.Screen
           name="support/help"
           options={{
-            title: 'Help & feedback',
+            title: 'Help',
             headerBackVisible: false,
             headerLeft: () => <StackBackButton fallback="/profile" />,
           }}

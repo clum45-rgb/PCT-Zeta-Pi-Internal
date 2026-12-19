@@ -115,7 +115,7 @@ export default function ProfileScreen() {
           rows={[
             {
               icon: 'help-circle',
-              label: 'Help & feedback',
+              label: 'Help',
               onPress: () => router.push('/support/help'),
             },
             {

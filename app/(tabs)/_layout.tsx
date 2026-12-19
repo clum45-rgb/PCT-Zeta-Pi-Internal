@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Tabs, useRouter } from 'expo-router';
 import { BottomTabBar, type BottomTabBarButtonProps } from 'expo-router/tabs';
 import Feather from '@expo/vector-icons/Feather';
-import { Avatar } from '../../components/ui';
+import { Avatar, PwaInstallModal } from '../../components/ui';
 import { useAuth } from '../../lib/auth-context';
 import { colors } from '../../lib/theme';
 import { useIncompleteTaskCount } from '../../lib/use-incomplete-task-count';
@@ -99,191 +99,180 @@ export default function TabsLayout() {
   const calendarBadge = badgeLabel(todayCalendarCount);
 
   return (
-    <Tabs
-      safeAreaInsets={mobile ? { bottom: 0 } : undefined}
-      tabBar={
-        mobile
-          ? undefined
-          : (props) => {
-              const profileActive =
-                props.state.routes[props.state.index]?.name === 'profile';
-              return (
-                <View style={styles.sidebar}>
-                  <Pressable
-                    accessibilityLabel="Open profile"
-                    accessibilityRole="button"
-                    onPress={() => router.push('/profile')}
-                    style={({ pressed }) => [
-                      styles.sidebarAvatar,
-                      profileActive && styles.sidebarAvatarActive,
-                      pressed && styles.sidebarAvatarPressed,
-                    ]}
-                  >
-                    <Avatar
-                      imageUri={avatarUrl}
-                      initials={initials}
-                      size={40}
+    <>
+      <Tabs
+        safeAreaInsets={mobile ? { bottom: 0 } : undefined}
+        tabBar={
+          mobile
+            ? undefined
+            : (props) => {
+                const profileActive =
+                  props.state.routes[props.state.index]?.name === 'profile';
+                return (
+                  <View style={styles.sidebar}>
+                    <Image
+                      accessibilityLabel="PCT Zeta Pi"
+                      source={require('../../public/icon.png')}
+                      style={styles.sidebarLogo}
                     />
-                  </Pressable>
-                  <View style={styles.sidebarDivider} />
-                  <BottomTabBar {...props} />
-                </View>
-              );
-            }
-      }
-      screenOptions={({ route }) => {
-        const hoverLabel = TAB_LABELS[route.name];
-        return {
-          headerShown: false,
-          sceneStyle: {
-            backgroundColor: colors.surfacePage,
-            paddingBottom: mobile ? TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_GAP : 0,
-          },
-          tabBarActiveTintColor: colors.purplePrimary,
-          tabBarButton:
-            mobile || !hoverLabel
-              ? undefined
-              : (buttonProps) => (
-                  <SidebarTabButton
-                    buttonProps={buttonProps}
-                    label={hoverLabel}
-                  />
-                ),
-          tabBarInactiveTintColor: colors.textMuted,
-          tabBarPosition: mobile ? 'bottom' : 'left',
-          tabBarVariant: mobile ? 'uikit' : 'material',
-          tabBarLabelPosition: mobile ? undefined : 'below-icon',
-          tabBarShowLabel: mobile,
-          tabBarItemStyle: mobile
-            ? {
-                alignItems: 'center',
-                justifyContent: 'center',
-                paddingHorizontal: 4,
-                paddingVertical: 6,
+                    <View style={styles.sidebarDivider} />
+                    <Pressable
+                      accessibilityLabel="Open profile"
+                      accessibilityRole="button"
+                      onPress={() => router.push('/profile')}
+                      style={({ pressed }) => [
+                        styles.sidebarAvatar,
+                        profileActive && styles.sidebarAvatarActive,
+                        pressed && styles.sidebarAvatarPressed,
+                      ]}
+                    >
+                      <Avatar
+                        imageUri={avatarUrl}
+                        initials={initials}
+                        size={40}
+                      />
+                    </Pressable>
+                    <View style={styles.sidebarDivider} />
+                    <BottomTabBar {...props} />
+                  </View>
+                );
               }
-            : {
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginVertical: 4,
-                overflow: 'visible',
-              },
-          tabBarLabelStyle: mobile
-            ? { fontSize: 11, lineHeight: 14, marginTop: 2 }
-            : undefined,
-          tabBarStyle: mobile
-            ? {
-                backgroundColor: colors.surfaceCard,
-                borderRadius: 18,
-                borderTopWidth: 0,
-                bottom: TAB_BAR_BOTTOM_GAP,
-                height: TAB_BAR_HEIGHT,
-                left: 14,
-                overflow: 'hidden',
-                paddingBottom: 0,
-                paddingTop: 0,
-                position: 'absolute',
-                right: 14,
-              }
-            : {
-                backgroundColor: 'transparent',
-                borderRightWidth: 0,
-                flex: 1,
-                minWidth: 0,
-                overflow: 'visible',
-                paddingHorizontal: 10,
-                paddingTop: 4,
-                width: SIDEBAR_WIDTH,
-              },
-        };
-      }}
-    >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: 'Home',
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={color}
-              name="home"
-              size={size}
-            />
-          ),
+        }
+        screenOptions={({ route }) => {
+          const hoverLabel = TAB_LABELS[route.name];
+          return {
+            headerShown: false,
+            sceneStyle: {
+              backgroundColor: colors.surfacePage,
+              paddingBottom: mobile ? TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_GAP : 0,
+            },
+            tabBarActiveTintColor: colors.purplePrimary,
+            tabBarButton:
+              mobile || !hoverLabel
+                ? undefined
+                : (buttonProps) => (
+                    <SidebarTabButton
+                      buttonProps={buttonProps}
+                      label={hoverLabel}
+                    />
+                  ),
+            tabBarInactiveTintColor: colors.textMuted,
+            tabBarPosition: mobile ? 'bottom' : 'left',
+            tabBarVariant: mobile ? 'uikit' : 'material',
+            tabBarLabelPosition: mobile ? undefined : 'below-icon',
+            tabBarShowLabel: mobile,
+            tabBarItemStyle: mobile
+              ? {
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  paddingHorizontal: 4,
+                  paddingVertical: 6,
+                }
+              : {
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  marginVertical: 4,
+                  overflow: 'visible',
+                },
+            tabBarLabelStyle: mobile
+              ? { fontSize: 11, lineHeight: 14, marginTop: 2 }
+              : undefined,
+            tabBarStyle: mobile
+              ? {
+                  backgroundColor: colors.surfaceCard,
+                  borderRadius: 18,
+                  borderTopWidth: 0,
+                  bottom: TAB_BAR_BOTTOM_GAP,
+                  height: TAB_BAR_HEIGHT,
+                  left: 14,
+                  overflow: 'hidden',
+                  paddingBottom: 0,
+                  paddingTop: 0,
+                  position: 'absolute',
+                  right: 14,
+                }
+              : {
+                  backgroundColor: 'transparent',
+                  borderRightWidth: 0,
+                  flex: 1,
+                  minWidth: 0,
+                  overflow: 'visible',
+                  paddingHorizontal: 10,
+                  paddingTop: 4,
+                  width: SIDEBAR_WIDTH,
+                },
+          };
         }}
-      />
-      <Tabs.Screen
-        name="events"
-        options={{
-          title: 'Agenda',
-          tabBarBadge: taskBadge,
-          tabBarBadgeStyle: ALERT_BADGE_STYLE,
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={color}
-              name="list"
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="calendar"
-        options={{
-          title: 'Calendar',
-          tabBarBadge: calendarBadge,
-          tabBarBadgeStyle: ALERT_BADGE_STYLE,
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={color}
-              name="calendar"
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="overview"
-        options={{
-          title: 'Overview',
-          href: showOverview ? undefined : null,
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={color}
-              name="bar-chart-2"
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="people"
-        options={{
-          title: 'People',
-          href: showPeople ? undefined : null,
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={typeof color === 'string' ? color : undefined}
-              name="users"
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="admin"
-        options={{
-          title: 'Admin',
-          href: showAdmin ? undefined : null,
-          tabBarIcon: ({ color, size }) => (
-            <Feather
-              color={color}
-              name="shield"
-              size={size}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen name="profile" options={{ href: null }} />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            title: 'Home',
+            tabBarIcon: ({ color, size }) => (
+              <Feather color={color} name="home" size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="events"
+          options={{
+            title: 'Agenda',
+            tabBarBadge: taskBadge,
+            tabBarBadgeStyle: ALERT_BADGE_STYLE,
+            tabBarIcon: ({ color, size }) => (
+              <Feather color={color} name="list" size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="calendar"
+          options={{
+            title: 'Calendar',
+            tabBarBadge: calendarBadge,
+            tabBarBadgeStyle: ALERT_BADGE_STYLE,
+            tabBarIcon: ({ color, size }) => (
+              <Feather color={color} name="calendar" size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="overview"
+          options={{
+            title: 'Overview',
+            href: showOverview ? undefined : null,
+            tabBarIcon: ({ color, size }) => (
+              <Feather color={color} name="bar-chart-2" size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="people"
+          options={{
+            title: 'People',
+            href: showPeople ? undefined : null,
+            tabBarIcon: ({ color, size }) => (
+              <Feather
+                color={typeof color === 'string' ? color : undefined}
+                name="users"
+                size={size}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="admin"
+          options={{
+            title: 'Admin',
+            href: showAdmin ? undefined : null,
+            tabBarIcon: ({ color, size }) => (
+              <Feather color={color} name="shield" size={size} />
+            ),
+          }}
+        />
+        <Tabs.Screen name="profile" options={{ href: null }} />
+      </Tabs>
+      <PwaInstallModal enabled={Boolean(session) && !loading && !isInactive} />
+    </>
   );
 }
 
@@ -294,9 +283,14 @@ const styles = StyleSheet.create({
     borderRightColor: colors.borderDefault,
     borderRightWidth: StyleSheet.hairlineWidth,
     overflow: 'visible',
-    paddingTop: 18,
+    paddingTop: 16,
     width: SIDEBAR_WIDTH,
     zIndex: 10,
+  },
+  sidebarLogo: {
+    height: 48,
+    marginBottom: 12,
+    width: 42,
   },
   sidebarAvatar: {
     borderColor: 'transparent',
