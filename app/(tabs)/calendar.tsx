@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { CalendarAgenda, EventsCalendar } from '../../components/events';
 import { BrandHeader } from '../../components/ui';
@@ -16,12 +16,7 @@ import { startOfToday } from '../../lib/dates';
 import { colors, spacing, type } from '../../lib/theme';
 import { useAllEvents } from '../../lib/use-all-events';
 import { useTasks } from '../../lib/use-tasks';
-import {
-  CALENDAR_MAX_WIDTH,
-  CONTENT_MAX_WIDTH,
-  useFrameWidth,
-  useViewport,
-} from '../../lib/viewport';
+import { useViewport } from '../../lib/viewport';
 
 export default function CalendarScreen() {
   const { session, ready } = useAuth();
@@ -34,7 +29,6 @@ export default function CalendarScreen() {
     toggleComplete,
   } = useTasks(session?.user.id);
   const { split } = useViewport();
-  const { setMaxWidth } = useFrameWidth();
   const todayKey = startOfToday();
   const [selectedDate, setSelectedDate] = useState<string>(() =>
     startOfToday()
@@ -43,15 +37,6 @@ export default function CalendarScreen() {
     monthFromDateKey(startOfToday())
   );
   const router = useRouter();
-
-  useFocusEffect(
-    useCallback(() => {
-      setMaxWidth(CALENDAR_MAX_WIDTH);
-      return () => {
-        setMaxWidth(CONTENT_MAX_WIDTH);
-      };
-    }, [setMaxWidth])
-  );
 
   const itemsByDate = useMemo(
     () =>

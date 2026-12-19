@@ -1,5 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import { Pressable } from 'react-native';
 import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import Feather from '@expo/vector-icons/Feather';
@@ -7,11 +7,6 @@ import { AuthProvider, useAuth } from '../lib/auth-context';
 import { goBack } from '../lib/go-back';
 import { colors } from '../lib/theme';
 import { PhoneSafeArea } from '../lib/phone-safe-area';
-import {
-  CONTENT_MAX_WIDTH,
-  FrameWidthProvider,
-  useViewport,
-} from '../lib/viewport';
 import {
   isEventCreateSegment,
   isOverviewSegment,
@@ -127,20 +122,6 @@ function RootStack() {
   );
 }
 
-function AppFrame({ children }: { children: ReactNode }) {
-  const { wide, maxWidth } = useViewport();
-
-  return (
-    <View style={styles.frame}>
-      <View
-        style={[styles.column, wide ? [styles.columnWide, { maxWidth }] : null]}
-      >
-        {children}
-      </View>
-    </View>
-  );
-}
-
 export default function RootLayout() {
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.surfacePage);
@@ -148,29 +129,9 @@ export default function RootLayout() {
 
   return (
     <PhoneSafeArea>
-      <FrameWidthProvider>
-        <AuthProvider>
-          <AppFrame>
-            <RootStack />
-          </AppFrame>
-        </AuthProvider>
-      </FrameWidthProvider>
+      <AuthProvider>
+        <RootStack />
+      </AuthProvider>
     </PhoneSafeArea>
   );
 }
-
-const styles = StyleSheet.create({
-  frame: {
-    backgroundColor: colors.surfacePage,
-    flex: 1,
-  },
-  column: {
-    backgroundColor: colors.surfacePage,
-    flex: 1,
-    width: '100%',
-  },
-  columnWide: {
-    alignSelf: 'center',
-    maxWidth: CONTENT_MAX_WIDTH,
-  },
-});

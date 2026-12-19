@@ -10,9 +10,12 @@ import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
 import { useTasks } from '../../lib/use-tasks';
 import { useUpcomingEvents } from '../../lib/use-upcoming-events';
+import { SPLIT_BREAKPOINT, useViewport } from '../../lib/viewport';
 
 export default function DashboardScreen() {
   const { session, ready } = useAuth();
+  const { width } = useViewport();
+  const mobile = width < SPLIT_BREAKPOINT;
   const { firstName, initials, avatarUrl } = useProfile();
   const { nextEvent, weekEvents, error, loading } = useUpcomingEvents();
   const {
@@ -34,13 +37,15 @@ export default function DashboardScreen() {
         <BrandHeader
           overlap
           right={
-            <Pressable
-              onPress={() => router.push('/profile')}
-              accessibilityRole="button"
-              accessibilityLabel="Open profile"
-            >
-              <Avatar imageUri={avatarUrl} initials={initials} />
-            </Pressable>
+            mobile ? (
+              <Pressable
+                onPress={() => router.push('/profile')}
+                accessibilityRole="button"
+                accessibilityLabel="Open profile"
+              >
+                <Avatar imageUri={avatarUrl} initials={initials} />
+              </Pressable>
+            ) : undefined
           }
           title={`${timeOfDayGreeting()}, ${firstName}`}
         />
