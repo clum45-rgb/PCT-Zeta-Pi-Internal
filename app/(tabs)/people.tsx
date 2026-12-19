@@ -23,6 +23,7 @@ const ROLE_SECTIONS: { role: Exclude<UserRole, 'admin'>; label: string }[] = [
   { role: 'leadership', label: 'Leadership' },
   { role: 'active', label: 'Actives' },
   { role: 'pledge', label: 'Pledges' },
+  { role: 'inactive', label: 'Inactive' },
 ];
 
 export default function PeopleScreen() {

@@ -35,6 +35,7 @@ type MemberSelectorProps<T extends MemberSelectorItem> = {
   members: T[];
   loading?: boolean;
   error?: string | null;
+  showInactiveFilter?: boolean;
   toolbar?: (filtered: T[]) => ReactNode;
   renderMember: (member: T) => ReactNode;
 };
@@ -43,6 +44,7 @@ export function MemberSelector<T extends MemberSelectorItem>({
   members,
   loading = false,
   error = null,
+  showInactiveFilter = false,
   toolbar,
   renderMember,
 }: MemberSelectorProps<T>) {
@@ -113,7 +115,13 @@ export function MemberSelector<T extends MemberSelectorItem>({
         horizontal
         showsHorizontalScrollIndicator={false}
       >
-        {ROLE_FILTERS.map((filter) => (
+        {(showInactiveFilter
+          ? [
+              ...ROLE_FILTERS,
+              { id: 'inactive' as RoleFilter, label: 'Inactive' },
+            ]
+          : ROLE_FILTERS
+        ).map((filter) => (
           <FilterChip
             key={filter.id}
             label={filter.label}

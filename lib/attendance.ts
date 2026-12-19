@@ -8,6 +8,7 @@ import { supabase } from './supabase';
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'inactive' ||
     value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
@@ -155,7 +156,7 @@ export async function fetchAttendanceOverview(): Promise<{
 
   return {
     data: (usersResult.data ?? [])
-      .filter((row) => isUserRole(row.role))
+      .filter((row) => isUserRole(row.role) && row.role !== 'inactive')
       .map((row) => summarize(row, recordsByUser.get(row.id) ?? []))
       .sort((a, b) => {
         if (a.unexcusedAbsent !== b.unexcusedAbsent) {

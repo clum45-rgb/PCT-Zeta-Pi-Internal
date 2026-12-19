@@ -13,6 +13,7 @@ import { supabase } from './supabase';
 import { useAuth } from './auth-context';
 
 const ROLE_LABELS: Record<UserRole, string> = {
+  inactive: 'Inactive',
   pledge: 'Pledge',
   active: 'Active',
   leadership: 'Leadership',
@@ -22,6 +23,7 @@ const ROLE_LABELS: Record<UserRole, string> = {
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'inactive' ||
     value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
@@ -200,6 +202,7 @@ export function useProfile() {
     initials: initialsFromNames(firstName, lastName),
     avatarUrl: user?.avatar_url ?? null,
     role: user?.role ?? 'active',
+    isInactive: user?.role === 'inactive',
     isExec: user?.role === 'exec' || user?.role === 'admin',
     isAdmin: user?.role === 'admin',
     canCreateEvents:

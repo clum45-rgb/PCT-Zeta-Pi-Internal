@@ -1,4 +1,5 @@
-export type UserRole = 'pledge' | 'active' | 'leadership' | 'exec' | 'admin';
+export type UserRole =
+  'inactive' | 'pledge' | 'active' | 'leadership' | 'exec' | 'admin';
 
 export type User = {
   id: string;

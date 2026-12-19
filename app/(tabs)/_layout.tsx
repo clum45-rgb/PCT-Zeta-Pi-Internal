@@ -84,10 +84,11 @@ function SidebarTabButton({
 }
 
 export default function TabsLayout() {
-  const { avatarUrl, initials, isAdmin, isExec, loading } = useProfile();
+  const { avatarUrl, initials, isAdmin, isExec, isInactive, loading } =
+    useProfile();
   const router = useRouter();
   const showOverview = !loading && isExec;
-  const showPeople = !loading && !isExec;
+  const showPeople = !loading && !isExec && !isInactive;
   const showAdmin = !loading && isAdmin;
   const { width } = useViewport();
   const { session } = useAuth();

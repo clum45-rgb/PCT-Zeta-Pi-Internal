@@ -2,7 +2,13 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import type { User, UserRole } from '../types';
 import { useAuth } from './auth-context';
-import { dedupeFetch, getCached, isCacheFresh, setCached } from './cache';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { supabase } from './supabase';
 
 const EXEC_ONLY: UserRole[] = ['exec', 'admin'];
@@ -39,15 +45,32 @@ function cachedRoleFor(userId: string | undefined): string | undefined {
   return getCached<User>(`profile:${userId}`)?.role;
 }
 
-export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
+export function useCurrentRole() {
   const { session, ready } = useAuth();
-  const router = useRouter();
   const userId = session?.user.id;
-  const rolesKey = roles.join(',');
   const [fetched, setFetched] = useState<{
     userId: string;
     role: string | null;
   } | null>(null);
+  const [cacheVersion, setCacheVersion] = useState(0);
+
+  useEffect(() => {
+    if (!userId) {
+      return;
+    }
+
+    const unsubRole = subscribeCache(`role:${userId}`, () => {
+      setCacheVersion((value) => value + 1);
+    });
+    const unsubProfile = subscribeCache(`profile:${userId}`, () => {
+      setCacheVersion((value) => value + 1);
+    });
+
+    return () => {
+      unsubRole();
+      unsubProfile();
+    };
+  }, [userId]);
 
   useEffect(() => {
     if (!userId) {
@@ -85,13 +108,23 @@ export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, cacheVersion]);
 
   const role =
     userId && fetched?.userId === userId
-      ? fetched.role
+      ? (cachedRoleFor(userId) ?? fetched.role)
       : (cachedRoleFor(userId) ?? undefined);
   const checking = !ready || (!!userId && role === undefined);
+
+  return { role, checking };
+}
+
+export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
+  const { session } = useAuth();
+  const { role, checking } = useCurrentRole();
+  const router = useRouter();
+  const userId = session?.user.id;
+  const rolesKey = roles.join(',');
   const allowed =
     !!userId && typeof role === 'string' && rolesKey.split(',').includes(role);
 

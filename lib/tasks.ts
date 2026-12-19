@@ -27,6 +27,7 @@ type NameRow = {
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'inactive' ||
     value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
@@ -197,22 +198,24 @@ export async function fetchAssignableMembers(): Promise<{
     return { data: [], error: error.message };
   }
 
-  const members = (data ?? []).map((row) => {
-    const names = namesFromRow(row);
-    const role = isUserRole(String(row.role)) ? row.role : 'active';
-    return {
-      id: String(row.id),
-      first_name: names.first_name,
-      last_name: names.last_name,
-      role,
-      role_title:
-        typeof row.role_title === 'string'
-          ? row.role_title.trim() || null
-          : null,
-      committee: row.committee?.trim() || null,
-      avatar_url: row.avatar_url ?? null,
-    };
-  });
+  const members = (data ?? [])
+    .filter((row) => String(row.role) !== 'inactive')
+    .map((row) => {
+      const names = namesFromRow(row);
+      const role = isUserRole(String(row.role)) ? row.role : 'active';
+      return {
+        id: String(row.id),
+        first_name: names.first_name,
+        last_name: names.last_name,
+        role,
+        role_title:
+          typeof row.role_title === 'string'
+            ? row.role_title.trim() || null
+            : null,
+        committee: row.committee?.trim() || null,
+        avatar_url: row.avatar_url ?? null,
+      };
+    });
 
   members.sort((a, b) =>
     displayName(a.first_name, a.last_name).localeCompare(

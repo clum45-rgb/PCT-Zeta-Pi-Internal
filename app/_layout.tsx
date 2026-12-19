@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Pressable } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Stack, useRouter, useSegments, type Href } from 'expo-router';
 import * as SystemUI from 'expo-system-ui';
 import Feather from '@expo/vector-icons/Feather';
@@ -11,8 +11,10 @@ import {
   isEventCreateSegment,
   isOverviewSegment,
   isTaskCreateSegment,
+  useCurrentRole,
   useRequireExec,
 } from '../lib/use-require-exec';
+import InactiveScreen from './inactive';
 
 function StackBackButton({ fallback }: { fallback: Href }) {
   return (
@@ -30,97 +32,156 @@ function StackBackButton({ fallback }: { fallback: Href }) {
 
 function RootStack() {
   const { session, ready } = useAuth();
+  const { role, checking: roleChecking } = useCurrentRole();
   const segments = useSegments();
   const router = useRouter();
   const onLogin = segments[0] === 'login';
   const onSignup = segments[0] === 'signup';
+  const onInactive = segments[0] === 'inactive';
   const onAuthScreen = onLogin || onSignup;
+  const isInactive = !!session && !roleChecking && role === 'inactive';
   const path = segments as string[];
-  useRequireExec(isOverviewSegment(path));
-  useRequireExec(isEventCreateSegment(path), ['exec', 'leadership', 'admin']);
-  useRequireExec(isTaskCreateSegment(path), ['exec', 'leadership', 'admin']);
+  useRequireExec(!isInactive && isOverviewSegment(path));
+  useRequireExec(!isInactive && isEventCreateSegment(path), [
+    'exec',
+    'leadership',
+    'admin',
+  ]);
+  useRequireExec(!isInactive && isTaskCreateSegment(path), [
+    'exec',
+    'leadership',
+    'admin',
+  ]);
 
   useEffect(() => {
     if (!ready) {
       return;
     }
 
-    if (!session && !onAuthScreen) {
-      router.replace('/login');
-    } else if (session && onAuthScreen) {
+    if (!session) {
+      if (!onAuthScreen) {
+        router.replace('/login');
+      }
+      return;
+    }
+
+    if (roleChecking) {
+      return;
+    }
+
+    if (role === 'inactive') {
+      if (!onInactive) {
+        router.replace('/inactive');
+      }
+    } else if (onAuthScreen || onInactive) {
       router.replace('/');
     }
-  }, [session, ready, onAuthScreen, router]);
+  }, [session, ready, role, roleChecking, onAuthScreen, onInactive, router]);
 
   return (
-    <Stack
-      screenOptions={{
-        contentStyle: { backgroundColor: colors.surfacePage },
-        headerTintColor: colors.purplePrimary,
-        headerTitleStyle: { color: colors.textPrimary, fontWeight: '500' },
-      }}
-    >
-      <Stack.Screen
-        name="login"
-        options={{
-          title: 'Sign in',
-          headerBackVisible: false,
-          gestureEnabled: false,
+    <View style={styles.root}>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.surfacePage },
+          headerTintColor: colors.purplePrimary,
+          headerTitleStyle: { color: colors.textPrimary, fontWeight: '500' },
         }}
-      />
-      <Stack.Screen
-        name="signup"
-        options={{
-          title: 'Create account',
-          headerBackVisible: false,
-          headerLeft: () => <StackBackButton fallback="/login" />,
-        }}
-      />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="check-in" options={{ headerShown: false }} />
-      <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="event/new" options={{ headerShown: false }} />
-      <Stack.Screen name="event/edit/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="task/new" options={{ headerShown: false }} />
-      <Stack.Screen name="task/edit/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="overview/[userId]" options={{ headerShown: false }} />
-      <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="account/notifications"
-        options={{
-          title: 'Notifications',
-          headerBackVisible: false,
-          headerLeft: () => <StackBackButton fallback="/profile" />,
-        }}
-      />
-      <Stack.Screen
-        name="account/privacy"
-        options={{
-          title: 'Privacy',
-          headerBackVisible: false,
-          headerLeft: () => <StackBackButton fallback="/profile" />,
-        }}
-      />
-      <Stack.Screen
-        name="support/help"
-        options={{
-          title: 'Help & feedback',
-          headerBackVisible: false,
-          headerLeft: () => <StackBackButton fallback="/profile" />,
-        }}
-      />
-      <Stack.Screen
-        name="support/handbook"
-        options={{
-          title: 'Chapter handbook',
-          headerBackVisible: false,
-          headerLeft: () => <StackBackButton fallback="/profile" />,
-        }}
-      />
-    </Stack>
+      >
+        <Stack.Screen
+          name="login"
+          options={{
+            title: 'Sign in',
+            headerBackVisible: false,
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen
+          name="signup"
+          options={{
+            title: 'Create account',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/login" />,
+          }}
+        />
+        <Stack.Screen
+          name="inactive"
+          options={{
+            headerShown: false,
+            gestureEnabled: false,
+          }}
+        />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="check-in" options={{ headerShown: false }} />
+        <Stack.Screen name="event/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="event/new" options={{ headerShown: false }} />
+        <Stack.Screen name="event/edit/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="task/new" options={{ headerShown: false }} />
+        <Stack.Screen name="task/edit/[id]" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="overview/[userId]"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="profile/edit" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="account/notifications"
+          options={{
+            title: 'Notifications',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/profile" />,
+          }}
+        />
+        <Stack.Screen
+          name="account/privacy"
+          options={{
+            title: 'Privacy',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/profile" />,
+          }}
+        />
+        <Stack.Screen
+          name="support/help"
+          options={{
+            title: 'Help & feedback',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/profile" />,
+          }}
+        />
+        <Stack.Screen
+          name="support/handbook"
+          options={{
+            title: 'Chapter handbook',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/profile" />,
+          }}
+        />
+      </Stack>
+      {session && !onAuthScreen && roleChecking ? (
+        <View style={styles.gate} />
+      ) : null}
+      {isInactive && !onInactive ? (
+        <View style={styles.gate}>
+          <InactiveScreen />
+        </View>
+      ) : null}
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+  gate: {
+    backgroundColor: '#E5E7EB',
+    bottom: 0,
+    left: 0,
+    position: 'absolute',
+    right: 0,
+    top: 0,
+    zIndex: 9999,
+  },
+});
 
 export default function RootLayout() {
   useEffect(() => {

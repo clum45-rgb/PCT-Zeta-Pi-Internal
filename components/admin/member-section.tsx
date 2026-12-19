@@ -29,6 +29,7 @@ import {
 } from './member-delete-modal';
 
 const ROLES: Exclude<UserRole, 'admin'>[] = [
+  'inactive',
   'pledge',
   'active',
   'leadership',
@@ -230,6 +231,7 @@ export function MemberSection() {
             error={error}
             loading={loading}
             members={members}
+            showInactiveFilter
             renderMember={(member) => {
               const busy = savingId === member.id || deleting;
               const roleOpen = openRoleId === member.id;

@@ -17,6 +17,7 @@ export type AdminMember = {
 
 function isUserRole(value: string): value is UserRole {
   return (
+    value === 'inactive' ||
     value === 'pledge' ||
     value === 'active' ||
     value === 'leadership' ||
