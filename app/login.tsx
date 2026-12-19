@@ -20,6 +20,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [passwordFailed, setPasswordFailed] = useState(false);
 
   async function handleSignIn() {
     const trimmedEmail = email.trim().toLowerCase();
@@ -36,6 +37,7 @@ export default function LoginScreen() {
 
     setBusy(true);
     setStatus(null);
+    setPasswordFailed(false);
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: trimmedEmail,
@@ -45,6 +47,7 @@ export default function LoginScreen() {
     if (error) {
       setBusy(false);
       setStatus(error.message);
+      setPasswordFailed(true);
       return;
     }
 
@@ -88,6 +91,20 @@ export default function LoginScreen() {
         value={password}
       />
       {status ? <Text style={styles.status}>{status}</Text> : null}
+      {passwordFailed ? (
+        <Pressable
+          disabled={busy}
+          onPress={() =>
+            router.push({
+              pathname: '/forgot-password',
+              params: { email: email.trim().toLowerCase() },
+            })
+          }
+          style={styles.forgotButton}
+        >
+          <Text style={styles.forgotButtonText}>Forgot password?</Text>
+        </Pressable>
+      ) : null}
       <Pressable disabled={busy} onPress={handleSignIn} style={styles.button}>
         <Text style={styles.buttonText}>
           {busy ? 'Please wait…' : 'Sign in'}
@@ -160,5 +177,14 @@ const styles = StyleSheet.create({
   secondaryButtonText: {
     color: colors.purplePrimary,
     fontWeight: '500',
+  },
+  forgotButton: {
+    alignItems: 'center',
+    paddingVertical: 4,
+  },
+  forgotButtonText: {
+    color: colors.purplePrimary,
+    fontWeight: '500',
+    textDecorationLine: 'underline',
   },
 });

@@ -33,21 +33,27 @@ function StackBackButton({ fallback }: { fallback: Href }) {
 }
 
 function RootStack() {
-  const { session, ready } = useAuth();
+  const { session, ready, recovering } = useAuth();
   const { role, checking: roleChecking } = useCurrentRole();
   const segments = useSegments();
   const router = useRouter();
   const onLogin = segments[0] === 'login';
   const onSignup = segments[0] === 'signup';
+  const onForgotPassword = segments[0] === 'forgot-password';
+  const onResetPassword = segments[0] === 'reset-password';
   const onInactive = segments[0] === 'inactive';
-  const onAuthScreen = onLogin || onSignup;
-  const isInactive = !!session && !roleChecking && role === 'inactive';
+  const onAuthScreen =
+    onLogin || onSignup || onForgotPassword || onResetPassword;
+  const isInactive =
+    !!session && !recovering && !roleChecking && role === 'inactive';
   const routeReady =
     ready &&
-    (session
-      ? !roleChecking &&
-        (isInactive ? onInactive : !onAuthScreen && !onInactive)
-      : onAuthScreen);
+    (recovering
+      ? onResetPassword
+      : session
+        ? !roleChecking &&
+          (isInactive ? onInactive : !onAuthScreen && !onInactive)
+        : onAuthScreen);
   const path = segments as string[];
   useRequireExec(!isInactive && isOverviewSegment(path));
   useRequireExec(!isInactive && isEventCreateSegment(path), EVENT_TASK_ROLES);
@@ -55,6 +61,13 @@ function RootStack() {
 
   useEffect(() => {
     if (!ready) {
+      return;
+    }
+
+    if (recovering) {
+      if (!onResetPassword) {
+        router.replace('/reset-password');
+      }
       return;
     }
 
@@ -76,7 +89,17 @@ function RootStack() {
     } else if (onAuthScreen || onInactive) {
       router.replace('/');
     }
-  }, [session, ready, role, roleChecking, onAuthScreen, onInactive, router]);
+  }, [
+    session,
+    ready,
+    recovering,
+    role,
+    roleChecking,
+    onAuthScreen,
+    onResetPassword,
+    onInactive,
+    router,
+  ]);
 
   return (
     <View style={styles.root}>
@@ -101,6 +124,22 @@ function RootStack() {
             title: 'Create account',
             headerBackVisible: false,
             headerLeft: () => <StackBackButton fallback="/login" />,
+          }}
+        />
+        <Stack.Screen
+          name="forgot-password"
+          options={{
+            title: 'Forgot password',
+            headerBackVisible: false,
+            headerLeft: () => <StackBackButton fallback="/login" />,
+          }}
+        />
+        <Stack.Screen
+          name="reset-password"
+          options={{
+            title: 'Reset password',
+            headerBackVisible: false,
+            gestureEnabled: false,
           }}
         />
         <Stack.Screen
