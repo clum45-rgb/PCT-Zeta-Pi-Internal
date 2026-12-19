@@ -206,20 +206,20 @@ export function PwaInstallModal({
             <View style={styles.steps}>
               <Step index={1}>
                 Open the <Text style={styles.bold}>...</Text> in your browser
-                toolbar.
+                toolbar
               </Step>
               <Step index={2}>
-                Click on the <Text style={styles.bold}>Share</Text> button.
+                Click on <Text style={styles.bold}>Share</Text>
               </Step>
               <Step index={3}>
-                Click on <Text style={styles.bold}>View More</Text>.
+                Open <Text style={styles.bold}>View More</Text>
               </Step>
               <Step index={4}>
-                Tap <Text style={styles.bold}>Add to Home Screen</Text> at the
-                bottom.
+                Select <Text style={styles.bold}>Add to Home Screen</Text>
               </Step>
               <Step index={4}>
-                Name it <Text style={styles.bold}>PCT Zeta Pi</Text>
+                Ensure <Text style={styles.bold}>Open as Web App</Text> is
+                turned on
               </Step>
               <Text style={styles.subtitle}>
                 Note: Refer to Help menu in profile to see this again if you
