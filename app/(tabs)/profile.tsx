@@ -59,7 +59,10 @@ export default function ProfileScreen() {
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         <ProfileHeader
           email={email}
           imageUri={avatarUrl}
