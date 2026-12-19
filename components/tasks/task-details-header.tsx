@@ -40,17 +40,19 @@ export function TaskDetailsHeader({
           <View style={styles.actions}>
             <Pressable
               accessibilityLabel="Edit task"
-              hitSlop={8}
+              accessibilityRole="button"
               onPress={onEdit}
+              style={styles.editButton}
             >
-              <Text style={styles.action}>Edit</Text>
+              <Text style={styles.buttonLabel}>Edit</Text>
             </Pressable>
             <Pressable
               accessibilityLabel="Delete task"
-              hitSlop={8}
+              accessibilityRole="button"
               onPress={onDelete}
+              style={styles.deleteButton}
             >
-              <Text style={styles.delete}>Delete</Text>
+              <Text style={styles.buttonLabel}>Delete</Text>
             </Pressable>
           </View>
         ) : (
@@ -88,21 +90,27 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   actions: {
-    alignItems: 'flex-end',
+    alignItems: 'center',
     flexDirection: 'row',
-    gap: 12,
+    gap: 8,
     justifyContent: 'flex-end',
-    minWidth: 72,
   },
-  action: {
+  editButton: {
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    borderRadius: radii.button,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  deleteButton: {
+    backgroundColor: colors.destructiveAction,
+    borderRadius: radii.button,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  buttonLabel: {
     color: colors.textOnPurple,
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  delete: {
-    color: colors.destructiveAction,
-    fontSize: 15,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
   },
   title: {
     color: colors.textOnPurple,

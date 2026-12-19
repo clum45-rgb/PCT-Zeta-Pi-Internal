@@ -9,6 +9,7 @@ import type {
   UserRole,
 } from '../types';
 import { displayName } from './dates';
+import { notifyIncompleteTasksChanged } from './incomplete-task-count';
 import { supabase } from './supabase';
 
 const TASK_COLUMNS = 'id, title, description, due_date, created_by, created_at';
@@ -272,6 +273,7 @@ async function saveTask(
     return { data: null, error: 'Could not save task.' };
   }
 
+  notifyIncompleteTasksChanged();
   return { data: { id: String(data) }, error: null };
 }
 
@@ -291,6 +293,9 @@ export async function updateTask(
 
 export async function deleteTask(taskId: string): Promise<string | null> {
   const { error } = await supabase.rpc('delete_task', { target_id: taskId });
+  if (!error) {
+    notifyIncompleteTasksChanged();
+  }
   return error?.message ?? null;
 }
 
@@ -347,6 +352,7 @@ export async function completeTask(
     return { data: null, error: 'Could not mark this task complete.' };
   }
 
+  notifyIncompleteTasksChanged();
   return {
     data: toCompletion({
       task_id: String(data.task_id),
@@ -367,5 +373,8 @@ export async function uncompleteTask(
     .eq('task_id', taskId)
     .eq('user_id', userId);
 
+  if (!error) {
+    notifyIncompleteTasksChanged();
+  }
   return { error: error?.message ?? null };
 }

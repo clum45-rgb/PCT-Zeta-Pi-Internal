@@ -50,10 +50,6 @@ function CameraClearance({ children }: { children: ReactNode }) {
     [measured, width, height],
   );
 
-  if (insets === measured) {
-    return children;
-  }
-
   return (
     <SafeAreaInsetsContext.Provider value={insets}>
       {children}

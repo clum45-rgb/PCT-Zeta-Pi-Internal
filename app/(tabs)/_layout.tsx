@@ -1,18 +1,40 @@
 import { Tabs } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
+import { useAuth } from '../../lib/auth-context';
 import { colors } from '../../lib/theme';
+import { useIncompleteTaskCount } from '../../lib/use-incomplete-task-count';
 import { useProfile } from '../../lib/use-profile';
+import { useTodayCalendarCount } from '../../lib/use-today-calendar-count';
 import { useViewport } from '../../lib/viewport';
 
-const TAB_BAR_HEIGHT = 72;
-const TAB_BAR_BOTTOM_GAP = 10;
+const TAB_BAR_HEIGHT = 68;
+const TAB_BAR_BOTTOM_GAP = 35;
+
+const ALERT_BADGE_STYLE = {
+  backgroundColor: colors.destructiveAction,
+  color: colors.textOnPurple,
+  fontSize: 11,
+  fontWeight: '600' as const,
+};
+
+function badgeLabel(count: number) {
+  if (count <= 0) {
+    return undefined;
+  }
+  return count > 99 ? '99+' : count;
+}
 
 export default function TabsLayout() {
   const { isAdmin, isExec, loading } = useProfile();
   const showOverview = !loading && isExec;
   const showAdmin = !loading && isAdmin;
   const { contentWidth } = useViewport();
+  const { session } = useAuth();
+  const incompleteCount = useIncompleteTaskCount(session?.user.id);
+  const todayCalendarCount = useTodayCalendarCount(session?.user.id);
   const mobile = contentWidth < 768;
+  const taskBadge = badgeLabel(incompleteCount);
+  const calendarBadge = badgeLabel(todayCalendarCount);
 
   return (
     <Tabs
@@ -70,6 +92,8 @@ export default function TabsLayout() {
         name="events"
         options={{
           title: 'Agenda',
+          tabBarBadge: taskBadge,
+          tabBarBadgeStyle: ALERT_BADGE_STYLE,
           tabBarIcon: ({ color, size }) => (
             <Feather
               color={color}
@@ -83,6 +107,8 @@ export default function TabsLayout() {
         name="calendar"
         options={{
           title: 'Calendar',
+          tabBarBadge: calendarBadge,
+          tabBarBadgeStyle: ALERT_BADGE_STYLE,
           tabBarIcon: ({ color, size }) => (
             <Feather
               color={color}
