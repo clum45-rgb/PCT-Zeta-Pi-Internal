@@ -4,6 +4,7 @@
     "slug": "pct-chapter-app",
     "version": "1.0.0",
     "orientation": "portrait",
+    "backgroundColor": "#F3F4F6",
     "icon": "./assets/images/icon.png",
     "scheme": "pctchapter",
     "userInterfaceStyle": "automatic",

@@ -13,6 +13,7 @@ import DateTimePicker, {
 import Feather from '@expo/vector-icons/Feather';
 import { formatPickerDate, formatPickerTime } from '../../lib/dates';
 import { colors, radii, type } from '../../lib/theme';
+import { useViewport } from '../../lib/viewport';
 import { WebSpinnerPicker } from './web-spinner-picker';
 
 type PickerMode = 'date' | 'time';
@@ -34,6 +35,7 @@ export function EventDateTimeFields({
   onChangeDate,
   onChangeTime,
 }: EventDateTimeFieldsProps) {
+  const { compact } = useViewport();
   const [mode, setMode] = useState<PickerMode | null>(null);
   const pickerValue =
     mode === 'time' ? (time ?? new Date()) : (date ?? new Date());
@@ -69,7 +71,7 @@ export function EventDateTimeFields({
   }
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, compact ? styles.rowStacked : null]}>
       <View style={showTime ? styles.half : styles.full}>
         <Text style={styles.label}>{dateLabel}</Text>
         <Pressable
@@ -159,6 +161,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 12,
     marginBottom: 16,
+  },
+  rowStacked: {
+    flexDirection: 'column',
   },
   half: {
     flex: 1,

@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
+    minWidth: 0,
     paddingRight: 12,
   },
   title: {

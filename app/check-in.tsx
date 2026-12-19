@@ -3,7 +3,6 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -20,6 +19,7 @@ import {
   submitCheckIn,
 } from '../lib/check-in';
 import { colors, radii, spacing, type } from '../lib/theme';
+import { useViewport } from '../lib/viewport';
 
 export default function QrCheckIn() {
   const { session, ready } = useAuth();
@@ -31,10 +31,10 @@ export default function QrCheckIn() {
   const [status, setStatus] = useState<string | null>(null);
   const handled = useRef(false);
   const insets = useSafeAreaInsets();
-  const { height, width } = useWindowDimensions();
+  const { contentWidth, height } = useViewport();
   const contentHeight = height - insets.top - insets.bottom - 20;
   const qrSize = Math.min(
-    width - spacing.screen * 2 - spacing.card * 2,
+    contentWidth - spacing.screen * 2 - spacing.card * 2,
     Math.round(contentHeight * 0.42)
   );
   const payload = useMemo(

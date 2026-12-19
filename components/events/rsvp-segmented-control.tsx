@@ -30,7 +30,10 @@ export function RsvpSegmentedControl({
             onPress={() => onChange(item.status)}
             style={[styles.segment, selected ? styles.segmentSelected : null]}
           >
-            <Text style={[styles.label, selected ? styles.labelSelected : null]}>
+            <Text
+              numberOfLines={1}
+              style={[styles.label, selected ? styles.labelSelected : null]}
+            >
               {item.label}
             </Text>
           </Pressable>
@@ -51,6 +54,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: 8,
     flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 4,
     paddingVertical: 10,
   },
   segmentSelected: {

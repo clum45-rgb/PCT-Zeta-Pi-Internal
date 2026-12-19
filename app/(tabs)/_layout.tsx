@@ -1,40 +1,54 @@
-import { useWindowDimensions } from 'react-native';
 import { Tabs } from 'expo-router';
 import Feather from '@expo/vector-icons/Feather';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../../lib/theme';
 import { useProfile } from '../../lib/use-profile';
+import { useViewport } from '../../lib/viewport';
+
+const TAB_BAR_HEIGHT = 72;
+const TAB_BAR_BOTTOM_GAP = 10;
 
 export default function TabsLayout() {
   const { isAdmin, isExec, loading } = useProfile();
   const showOverview = !loading && isExec;
   const showAdmin = !loading && isAdmin;
-  const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
-  const mobile = width < 768;
+  const { contentWidth } = useViewport();
+  const mobile = contentWidth < 768;
 
   return (
     <Tabs
       safeAreaInsets={mobile ? { bottom: 0 } : undefined}
       screenOptions={{
         headerShown: false,
+        sceneStyle: {
+          backgroundColor: colors.surfacePage,
+          paddingBottom: mobile ? TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_GAP : 0,
+        },
         tabBarActiveTintColor: colors.purplePrimary,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarItemStyle: mobile
-          ? { overflow: 'visible', padding: 0 }
+          ? {
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: 4,
+              paddingVertical: 6,
+            }
           : undefined,
         tabBarLabelStyle: mobile
-          ? { fontSize: 12, marginTop: 2, overflow: 'visible' }
+          ? { fontSize: 11, lineHeight: 14, marginTop: 2 }
           : undefined,
         tabBarStyle: mobile
           ? {
               backgroundColor: colors.surfaceCard,
               borderRadius: 18,
               borderTopWidth: 0,
-              height: 64,
-              marginBottom: Math.max(insets.bottom, 12) + 6,
-              marginHorizontal: 14,
-              overflow: 'visible',
+              bottom: TAB_BAR_BOTTOM_GAP,
+              height: TAB_BAR_HEIGHT,
+              left: 14,
+              overflow: 'hidden',
+              paddingBottom: 0,
+              paddingTop: 0,
+              position: 'absolute',
+              right: 14,
             }
           : { backgroundColor: colors.surfaceCard },
       }}
@@ -47,7 +61,7 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="home"
-              size={mobile ? size + 2 : size}
+              size={size}
             />
           ),
         }}
@@ -60,7 +74,7 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="calendar"
-              size={mobile ? size + 2 : size}
+              size={size}
             />
           ),
         }}
@@ -73,7 +87,7 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="check-square"
-              size={mobile ? size + 2 : size}
+              size={size}
             />
           ),
         }}
@@ -87,7 +101,7 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="bar-chart-2"
-              size={mobile ? size + 2 : size}
+              size={size}
             />
           ),
         }}
@@ -101,7 +115,7 @@ export default function TabsLayout() {
             <Feather
               color={color}
               name="shield"
-              size={mobile ? size + 2 : size}
+              size={size}
             />
           ),
         }}
