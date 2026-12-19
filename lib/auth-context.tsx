@@ -2,10 +2,12 @@ import {
   createContext,
   useContext,
   useEffect,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { Session } from '@supabase/supabase-js';
+import { clearCache } from './cache';
 import { supabase } from './supabase';
 
 type AuthContextValue = {
@@ -21,9 +23,19 @@ const AuthContext = createContext<AuthContextValue>({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const lastUserIdRef = useRef<string | null>(null);
 
   useEffect(() => {
+    function syncUser(nextSession: Session | null) {
+      const nextId = nextSession?.user.id ?? null;
+      if (lastUserIdRef.current !== null && lastUserIdRef.current !== nextId) {
+        clearCache();
+      }
+      lastUserIdRef.current = nextId;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
+      syncUser(data.session);
       setSession(data.session);
       setReady(true);
     });
@@ -31,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      syncUser(nextSession);
       setSession(nextSession);
     });
 

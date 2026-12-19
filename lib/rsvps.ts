@@ -1,4 +1,5 @@
 import type { RsvpMember, RsvpStatus } from '../types';
+import { invalidateCache } from './cache';
 import { supabase } from './supabase';
 
 function isRsvpStatus(value: string): value is RsvpStatus {
@@ -96,6 +97,8 @@ export async function upsertEventRsvp(
     return { data: null, error: error.message };
   }
 
+  invalidateCache(`event:${eventId}`);
+  invalidateCache('attendance:');
   return { data: data ? memberFromRow(data) : null, error: null };
 }
 
@@ -109,5 +112,9 @@ export async function deleteEventRsvp(
     .eq('event_id', eventId)
     .eq('user_id', userId);
 
+  if (!error) {
+    invalidateCache(`event:${eventId}`);
+    invalidateCache('attendance:');
+  }
   return { error: error?.message ?? null };
 }

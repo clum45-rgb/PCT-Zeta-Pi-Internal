@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import type { UserRole } from '../types';
+import type { User, UserRole } from '../types';
 import { useAuth } from './auth-context';
+import { dedupeFetch, getCached, isCacheFresh, setCached } from './cache';
 import { supabase } from './supabase';
 
 const EXEC_ONLY: UserRole[] = ['exec', 'admin'];
@@ -27,46 +28,72 @@ export function isTaskCreateSegment(segments: string[]): boolean {
   );
 }
 
+function cachedRoleFor(userId: string | undefined): string | undefined {
+  if (!userId) {
+    return undefined;
+  }
+  const role = getCached<string | null>(`role:${userId}`);
+  if (role !== undefined) {
+    return role ?? undefined;
+  }
+  return getCached<User>(`profile:${userId}`)?.role;
+}
+
 export function useRequireExec(active = true, roles: UserRole[] = EXEC_ONLY) {
   const { session, ready } = useAuth();
   const router = useRouter();
   const userId = session?.user.id;
   const rolesKey = roles.join(',');
-  const [allowedId, setAllowedId] = useState<string | null>(null);
-  const [loadedFor, setLoadedFor] = useState<string | null>(null);
+  const [fetched, setFetched] = useState<{
+    userId: string;
+    role: string | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!userId) {
       return;
     }
 
-    const allowedRoles = rolesKey.split(',');
+    const key = `role:${userId}`;
+    const existing = cachedRoleFor(userId);
+    if (
+      existing !== undefined &&
+      (isCacheFresh(key) || isCacheFresh(`profile:${userId}`))
+    ) {
+      return;
+    }
+
     let cancelled = false;
 
-    supabase
-      .from('users')
-      .select('role')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (cancelled) {
-          return;
-        }
-        setAllowedId(
-          !error && data?.role && allowedRoles.includes(data.role)
-            ? userId
-            : null
-        );
-        setLoadedFor(userId);
-      });
+    void dedupeFetch(key, async () => {
+      const { data, error } = await supabase
+        .from('users')
+        .select('role')
+        .eq('id', userId)
+        .maybeSingle();
+      if (!error) {
+        setCached(key, data?.role ?? null);
+      }
+      return { role: error ? null : (data?.role ?? null) };
+    }).then(({ role }) => {
+      if (cancelled) {
+        return;
+      }
+      setFetched({ userId, role });
+    });
 
     return () => {
       cancelled = true;
     };
-  }, [rolesKey, userId]);
+  }, [userId]);
 
-  const checking = !ready || (!!userId && loadedFor !== userId);
-  const allowed = !!userId && allowedId === userId;
+  const role =
+    userId && fetched?.userId === userId
+      ? fetched.role
+      : (cachedRoleFor(userId) ?? undefined);
+  const checking = !ready || (!!userId && role === undefined);
+  const allowed =
+    !!userId && typeof role === 'string' && rolesKey.split(',').includes(role);
 
   useEffect(() => {
     if (!active || checking || allowed) {

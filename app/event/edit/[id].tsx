@@ -3,18 +3,37 @@ import { Text, View } from 'react-native';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { EventForm } from '../../../components/events';
+import { getCached } from '../../../lib/cache';
 import { fetchEventById, updateEvent } from '../../../lib/events';
 import { goBack } from '../../../lib/go-back';
 import { colors, spacing, type } from '../../../lib/theme';
 import { useRequireExec } from '../../../lib/use-require-exec';
-import type { Event, EventWriteInput } from '../../../types';
+import type { Event, EventWriteInput, RsvpMember } from '../../../types';
+
+function cachedEventFor(id: string | undefined): Event | null {
+  if (!id) {
+    return null;
+  }
+  const detail = getCached<{ event: Event | null; rsvps: RsvpMember[] }>(
+    `event:${id}`
+  );
+  if (detail?.event) {
+    return detail.event;
+  }
+  const all = getCached<{ events: Event[]; pastEvents: Event[] }>('events:all');
+  return (
+    all?.events.find((e) => e.id === id) ??
+    all?.pastEvents.find((e) => e.id === id) ??
+    null
+  );
+}
 
 export default function EditEventScreen() {
   const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const [event, setEvent] = useState<Event | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<Event | null>(() => cachedEventFor(id));
+  const [loading, setLoading] = useState(() => cachedEventFor(id) === null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,21 +45,30 @@ export default function EditEventScreen() {
         return;
       }
 
+      const cached = cachedEventFor(id);
+      if (cached) {
+        setEvent(cached);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+
       const eventId = id;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
         const result = await fetchEventById(eventId);
         if (cancelled) {
           return;
         }
-        setEvent(result.data);
+        if (!result.error || !cachedEventFor(eventId)) {
+          setEvent(result.data);
+        }
         setError(result.error);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };

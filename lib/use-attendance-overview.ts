@@ -2,34 +2,75 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { MemberAttendanceSummary } from '../types';
 import { fetchAttendanceOverview } from './attendance';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { displayName } from './dates';
 import { supabase } from './supabase';
 
 export type AttendanceFilter = 'all' | 'absences' | 'lates';
 
+const CACHE_KEY = 'attendance:overview';
+
 export function useAttendanceOverview() {
-  const [members, setMembers] = useState<MemberAttendanceSummary[]>([]);
+  const [members, setMembers] = useState<MemberAttendanceSummary[]>(
+    () => getCached<MemberAttendanceSummary[]>(CACHE_KEY) ?? []
+  );
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<AttendanceFilter>('all');
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () => getCached<MemberAttendanceSummary[]>(CACHE_KEY) === undefined
+  );
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeCache(CACHE_KEY, () => {
+      const next = getCached<MemberAttendanceSummary[]>(CACHE_KEY);
+      if (next) {
+        setMembers(next);
+        setLoading(false);
+      }
+    });
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
+      const cached = getCached<MemberAttendanceSummary[]>(CACHE_KEY);
+      if (cached) {
+        setMembers(cached);
+        setLoading(false);
+        if (isCacheFresh(CACHE_KEY)) {
+          return;
+        }
+      } else {
+        setLoading(true);
+      }
+
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
-        const result = await fetchAttendanceOverview();
+        const result = await dedupeFetch(CACHE_KEY, async () => {
+          const fetched = await fetchAttendanceOverview();
+          if (!fetched.error) {
+            setCached(CACHE_KEY, fetched.data);
+          }
+          return fetched;
+        });
         if (cancelled) {
           return;
         }
-        setMembers(result.data);
+        if (!result.error || !getCached<MemberAttendanceSummary[]>(CACHE_KEY)) {
+          setMembers(result.data);
+        }
         setError(result.error);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };
@@ -44,6 +85,9 @@ export function useAttendanceOverview() {
         { event: '*', schema: 'public', table: 'rsvps' },
         () => {
           void fetchAttendanceOverview().then((result) => {
+            if (!result.error) {
+              setCached(CACHE_KEY, result.data);
+            }
             setMembers(result.data);
             setError(result.error);
           });

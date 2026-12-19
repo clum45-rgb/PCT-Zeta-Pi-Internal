@@ -1,10 +1,34 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { Event, RsvpMember, RsvpStatus } from '../types';
 import { useAuth } from './auth-context';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { fetchEventById } from './events';
 import { deleteEventRsvp, fetchEventRsvps, upsertEventRsvp } from './rsvps';
 import { useProfile } from './use-profile';
+
+type EventDetailsData = {
+  event: Event | null;
+  rsvps: RsvpMember[];
+};
+
+function findSeedEvent(eventId: string): Event | null {
+  const all = getCached<{ events: Event[]; pastEvents: Event[] }>('events:all');
+  const fromAll =
+    all?.events.find((e) => e.id === eventId) ??
+    all?.pastEvents.find((e) => e.id === eventId);
+  if (fromAll) {
+    return fromAll;
+  }
+  const upcoming = getCached<Event[]>('events:upcoming:7');
+  return upcoming?.find((e) => e.id === eventId) ?? null;
+}
 
 function sortMembers(members: RsvpMember[]): RsvpMember[] {
   return [...members].sort((a, b) => {
@@ -20,47 +44,109 @@ export function useEventDetails(eventId: string | undefined) {
   const { session } = useAuth();
   const { firstName, lastName, avatarUrl } = useProfile();
   const userId = session?.user.id;
+  const key = eventId ? `event:${eventId}` : null;
 
-  const [event, setEvent] = useState<Event | null>(null);
-  const [rsvps, setRsvps] = useState<RsvpMember[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [event, setEvent] = useState<Event | null>(() => {
+    if (!eventId || !key) {
+      return null;
+    }
+    const cached = getCached<EventDetailsData>(key);
+    return cached ? cached.event : findSeedEvent(eventId);
+  });
+  const [rsvps, setRsvps] = useState<RsvpMember[]>(
+    () => (key ? getCached<EventDetailsData>(key)?.rsvps : undefined) ?? []
+  );
+  const [loading, setLoading] = useState(() => {
+    if (!eventId || !key) {
+      return false;
+    }
+    return (
+      getCached<EventDetailsData>(key) === undefined &&
+      findSeedEvent(eventId) === null
+    );
+  });
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  useEffect(() => {
+    if (!key) {
+      return;
+    }
+    return subscribeCache(key, () => {
+      const next = getCached<EventDetailsData>(key);
+      if (next) {
+        setEvent(next.event);
+        setRsvps(next.rsvps);
+        setLoading(false);
+      }
+    });
+  }, [key]);
+
   useFocusEffect(
     useCallback(() => {
-      if (!eventId) {
+      if (!eventId || !key) {
         setEvent(null);
         setRsvps([]);
         setLoading(false);
         return;
       }
 
+      const cached = getCached<EventDetailsData>(key);
+      if (cached) {
+        setEvent(cached.event);
+        setRsvps(cached.rsvps);
+        setLoading(false);
+        if (isCacheFresh(key)) {
+          return;
+        }
+      } else {
+        const seed = findSeedEvent(eventId);
+        if (seed) {
+          setEvent(seed);
+          setLoading(false);
+        } else {
+          setLoading(true);
+        }
+      }
+
       const id = eventId;
+      const cacheKey = key;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
-        const [eventResult, rsvpResult] = await Promise.all([
-          fetchEventById(id),
-          fetchEventRsvps(id),
-        ]);
+        const result = await dedupeFetch(cacheKey, async () => {
+          const [eventResult, rsvpResult] = await Promise.all([
+            fetchEventById(id),
+            fetchEventRsvps(id),
+          ]);
+          const err = eventResult.error ?? rsvpResult.error;
+          const next: EventDetailsData = {
+            event: eventResult.data,
+            rsvps: sortMembers(rsvpResult.data),
+          };
+          if (!err) {
+            setCached(cacheKey, next);
+          }
+          return { next, err };
+        });
 
         if (cancelled) {
           return;
         }
 
-        setEvent(eventResult.data);
-        setRsvps(sortMembers(rsvpResult.data));
-        setError(eventResult.error ?? rsvpResult.error);
+        if (!result.err || !getCached<EventDetailsData>(cacheKey)) {
+          setEvent(result.next.event);
+          setRsvps(result.next.rsvps);
+        }
+        setError(result.err);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };
-    }, [eventId])
+    }, [eventId, key])
   );
 
   const ownRsvp = rsvps.find((row) => row.user_id === userId) ?? null;
@@ -114,12 +200,14 @@ export function useEventDetails(eventId: string | undefined) {
     }
 
     if (result.data) {
-      setRsvps((current) =>
-        sortMembers([
-          ...current.filter((row) => row.user_id !== userId),
-          result.data as RsvpMember,
-        ])
-      );
+      const confirmed = sortMembers([
+        ...previous.filter((row) => row.user_id !== userId),
+        result.data as RsvpMember,
+      ]);
+      setRsvps(confirmed);
+      if (key) {
+        setCached(key, { event, rsvps: confirmed });
+      }
     }
 
     return true;
@@ -131,9 +219,10 @@ export function useEventDetails(eventId: string | undefined) {
     }
 
     const previous = rsvps;
+    const nextRsvps = rsvps.filter((row) => row.user_id !== userId);
     setSaving(true);
     setError(null);
-    setRsvps((current) => current.filter((row) => row.user_id !== userId));
+    setRsvps(nextRsvps);
 
     const result = await deleteEventRsvp(eventId, userId);
     setSaving(false);
@@ -142,6 +231,10 @@ export function useEventDetails(eventId: string | undefined) {
       setRsvps(previous);
       setError(result.error);
       return false;
+    }
+
+    if (key) {
+      setCached(key, { event, rsvps: nextRsvps });
     }
 
     return true;

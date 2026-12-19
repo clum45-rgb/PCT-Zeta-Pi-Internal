@@ -1,6 +1,13 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { User, UserRole } from '../types';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { displayName, initialsFromNames } from './dates';
 import { supabase } from './supabase';
 import { useAuth } from './auth-context';
@@ -52,98 +59,133 @@ function splitLegacyName(name: string | null | undefined, email: string) {
 
 export function useProfile() {
   const { session } = useAuth();
+  const userId = session?.user.id;
+  const key = userId ? `profile:${userId}` : null;
   const emailFallback = session?.user.email ?? '';
   const nameFallback = emailFallback.split('@')[0] || 'Member';
 
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState<User | null>(
+    () => (key ? getCached<User>(key) : undefined) ?? null
+  );
+  const [loading, setLoading] = useState(
+    () => !!key && getCached<User>(key) === undefined
+  );
+
+  useEffect(() => {
+    if (!key) {
+      return;
+    }
+    return subscribeCache(key, () => {
+      const next = getCached<User>(key);
+      if (next) {
+        setUser(next);
+        setLoading(false);
+      }
+    });
+  }, [key]);
 
   useFocusEffect(
     useCallback(() => {
-      const userId = session?.user.id;
-
-      if (!userId) {
+      if (!userId || !key) {
         setUser(null);
         setLoading(false);
         return;
       }
 
+      const cached = getCached<User>(key);
+      if (cached) {
+        setUser(cached);
+        setLoading(false);
+        if (isCacheFresh(key)) {
+          return;
+        }
+      } else {
+        setLoading(true);
+      }
+
       const profileId = userId;
+      const cacheKey = key;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
-        const query = supabase
-          .from('users')
-          .select(
-            'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
-          )
-          .eq('id', profileId)
-          .maybeSingle();
-
-        let { data } = await query;
-
-        if (!data) {
-          const fallback = await supabase
+        const next = await dedupeFetch(cacheKey, async (): Promise<User> => {
+          const query = supabase
             .from('users')
-            .select('id, email, name, role, committee, phone, created_at')
+            .select(
+              'id, email, first_name, last_name, name, role, role_title, committee, phone, avatar_url, created_at'
+            )
             .eq('id', profileId)
             .maybeSingle();
-          data = fallback.data
-            ? {
-                ...fallback.data,
-                first_name: null,
-                last_name: null,
-                avatar_url: null,
-                role_title: null,
-              }
-            : null;
-        }
+
+          let { data } = await query;
+
+          if (!data) {
+            const fallback = await supabase
+              .from('users')
+              .select('id, email, name, role, committee, phone, created_at')
+              .eq('id', profileId)
+              .maybeSingle();
+            data = fallback.data
+              ? {
+                  ...fallback.data,
+                  first_name: null,
+                  last_name: null,
+                  avatar_url: null,
+                  role_title: null,
+                }
+              : null;
+          }
+
+          const resolved: User =
+            data && isUserRole(data.role)
+              ? (() => {
+                  const legacy = splitLegacyName(
+                    data.name,
+                    data.email ?? emailFallback
+                  );
+                  return {
+                    id: data.id,
+                    email: data.email,
+                    first_name: data.first_name || legacy.first_name,
+                    last_name: data.last_name ?? legacy.last_name,
+                    role: data.role,
+                    role_title: data.role_title?.trim() || null,
+                    committee: data.committee,
+                    phone: data.phone ?? null,
+                    avatar_url: data.avatar_url ?? null,
+                    created_at: data.created_at,
+                  };
+                })()
+              : {
+                  id: profileId,
+                  email: emailFallback,
+                  first_name: nameFallback,
+                  last_name: '',
+                  role: 'active',
+                  role_title: null,
+                  committee: null,
+                  phone: null,
+                  avatar_url: null,
+                  created_at: '',
+                };
+
+          setCached(cacheKey, resolved);
+          return resolved;
+        });
 
         if (cancelled) {
           return;
         }
 
-        if (data && isUserRole(data.role)) {
-          const legacy = splitLegacyName(
-            data.name,
-            data.email ?? emailFallback
-          );
-          setUser({
-            id: data.id,
-            email: data.email,
-            first_name: data.first_name || legacy.first_name,
-            last_name: data.last_name ?? legacy.last_name,
-            role: data.role,
-            role_title: data.role_title?.trim() || null,
-            committee: data.committee,
-            phone: data.phone ?? null,
-            avatar_url: data.avatar_url ?? null,
-            created_at: data.created_at,
-          });
-        } else {
-          setUser({
-            id: profileId,
-            email: emailFallback,
-            first_name: nameFallback,
-            last_name: '',
-            role: 'active',
-            role_title: null,
-            committee: null,
-            phone: null,
-            avatar_url: null,
-            created_at: '',
-          });
-        }
-
+        setUser(next);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };
-    }, [session?.user.id, emailFallback, nameFallback])
+    }, [userId, key, emailFallback, nameFallback])
   );
 
   const firstName = user?.first_name || nameFallback;

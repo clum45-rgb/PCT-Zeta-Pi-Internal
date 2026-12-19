@@ -2,15 +2,50 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { AttendanceRecord, MemberAttendanceSummary } from '../types';
 import { fetchMemberAttendance, setRsvpExcused } from './attendance';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { supabase } from './supabase';
 
+type MemberAttendanceData = {
+  member: MemberAttendanceSummary | null;
+  records: AttendanceRecord[];
+};
+
 export function useMemberAttendance(userId: string | undefined) {
-  const [member, setMember] = useState<MemberAttendanceSummary | null>(null);
-  const [records, setRecords] = useState<AttendanceRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const key = userId ? `attendance:member:${userId}` : null;
+  const [member, setMember] = useState<MemberAttendanceSummary | null>(
+    () =>
+      (key ? getCached<MemberAttendanceData>(key)?.member : undefined) ?? null
+  );
+  const [records, setRecords] = useState<AttendanceRecord[]>(
+    () =>
+      (key ? getCached<MemberAttendanceData>(key)?.records : undefined) ?? []
+  );
+  const [loading, setLoading] = useState(
+    () => !!key && getCached<MemberAttendanceData>(key) === undefined
+  );
   const [error, setError] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
   const savingRef = useRef(false);
+
+  useEffect(() => {
+    if (!key) {
+      return;
+    }
+    return subscribeCache(key, () => {
+      const next = getCached<MemberAttendanceData>(key);
+      if (next) {
+        setMember(next.member);
+        setRecords(next.records);
+        setLoading(false);
+      }
+    });
+  }, [key]);
 
   const applyResult = useCallback(
     (result: {
@@ -18,40 +53,57 @@ export function useMemberAttendance(userId: string | undefined) {
       records: AttendanceRecord[];
       error: string | null;
     }) => {
+      if (!result.error && key) {
+        setCached(key, { member: result.member, records: result.records });
+      }
       setMember(result.member);
       setRecords(result.records);
       setError(result.error);
       setLoading(false);
     },
-    []
+    [key]
   );
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId) {
+      if (!userId || !key) {
         setMember(null);
         setRecords([]);
         setLoading(false);
         return;
       }
 
+      const cached = getCached<MemberAttendanceData>(key);
+      if (cached) {
+        setMember(cached.member);
+        setRecords(cached.records);
+        setLoading(false);
+        if (isCacheFresh(key)) {
+          return;
+        }
+      } else {
+        setLoading(true);
+      }
+
       const id = userId;
+      const cacheKey = key;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
-        const result = await fetchMemberAttendance(id);
+        const result = await dedupeFetch(cacheKey, () =>
+          fetchMemberAttendance(id)
+        );
         if (cancelled) {
           return;
         }
         applyResult(result);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };
-    }, [applyResult, userId])
+    }, [applyResult, key, userId])
   );
 
   useEffect(() => {

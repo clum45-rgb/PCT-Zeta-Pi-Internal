@@ -1,4 +1,5 @@
 import type { Event, EventWriteInput, NewEventInput } from '../types';
+import { invalidateCache, removeCache } from './cache';
 import { addDaysFromToday, startOfToday } from './dates';
 import { supabase } from './supabase';
 
@@ -119,6 +120,8 @@ export async function createEvent(input: NewEventInput): Promise<{
     return { data: null, error: error.message };
   }
 
+  invalidateCache('events:');
+  invalidateCache('attendance:');
   return { data: data ? toEvent(data) : null, error: null };
 }
 
@@ -147,10 +150,18 @@ export async function updateEvent(
     return { data: null, error: error.message };
   }
 
+  invalidateCache('events:');
+  invalidateCache(`event:${eventId}`);
+  invalidateCache('attendance:');
   return { data: data ? toEvent(data) : null, error: null };
 }
 
 export async function deleteEvent(eventId: string): Promise<string | null> {
   const { error } = await supabase.from('events').delete().eq('id', eventId);
+  if (!error) {
+    invalidateCache('events:');
+    removeCache(`event:${eventId}`);
+    invalidateCache('attendance:');
+  }
   return error?.message ?? null;
 }

@@ -1,3 +1,4 @@
+import { invalidateCache } from './cache';
 import { supabase } from './supabase';
 
 export type QuarterCode = 'AU' | 'WI' | 'SP';
@@ -40,5 +41,13 @@ export async function resetChapterQuarter(
     next_year: year,
   });
 
+  if (!error) {
+    invalidateCache('quarter:');
+    invalidateCache('events:');
+    invalidateCache('event:');
+    invalidateCache('tasks:');
+    invalidateCache('task:');
+    invalidateCache('attendance:');
+  }
   return error?.message ?? null;
 }

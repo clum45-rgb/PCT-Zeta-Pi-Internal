@@ -8,6 +8,7 @@ import type {
   TaskWriteInput,
   UserRole,
 } from '../types';
+import { invalidateCache, removeCache } from './cache';
 import { displayName } from './dates';
 import { notifyIncompleteTasksChanged } from './incomplete-task-count';
 import { supabase } from './supabase';
@@ -273,6 +274,8 @@ async function saveTask(
     return { data: null, error: 'Could not save task.' };
   }
 
+  invalidateCache('tasks:');
+  invalidateCache('task:');
   notifyIncompleteTasksChanged();
   return { data: { id: String(data) }, error: null };
 }
@@ -294,6 +297,8 @@ export async function updateTask(
 export async function deleteTask(taskId: string): Promise<string | null> {
   const { error } = await supabase.rpc('delete_task', { target_id: taskId });
   if (!error) {
+    invalidateCache('tasks:');
+    removeCache(`task:${taskId}:`);
     notifyIncompleteTasksChanged();
   }
   return error?.message ?? null;
@@ -352,6 +357,8 @@ export async function completeTask(
     return { data: null, error: 'Could not mark this task complete.' };
   }
 
+  invalidateCache('tasks:');
+  invalidateCache(`task:${taskId}:`);
   notifyIncompleteTasksChanged();
   return {
     data: toCompletion({
@@ -374,6 +381,8 @@ export async function uncompleteTask(
     .eq('user_id', userId);
 
   if (!error) {
+    invalidateCache('tasks:');
+    invalidateCache(`task:${taskId}:`);
     notifyIncompleteTasksChanged();
   }
   return { error: error?.message ?? null };

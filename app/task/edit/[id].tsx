@@ -4,11 +4,27 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { TaskForm } from '../../../components/tasks';
 import { useAuth } from '../../../lib/auth-context';
+import { getCached } from '../../../lib/cache';
 import { fetchTaskById, updateTask } from '../../../lib/tasks';
 import { goBack } from '../../../lib/go-back';
 import { colors, spacing, type } from '../../../lib/theme';
 import { useRequireExec } from '../../../lib/use-require-exec';
-import type { Task, TaskWriteInput } from '../../../types';
+import type { Task, TaskItem, TaskWriteInput } from '../../../types';
+
+function cachedTaskFor(
+  id: string | undefined,
+  userId: string | undefined
+): Task | null {
+  if (!id || !userId) {
+    return null;
+  }
+  const detail = getCached<TaskItem | null>(`task:${id}:${userId}`);
+  if (detail) {
+    return detail;
+  }
+  const list = getCached<TaskItem[]>(`tasks:${userId}`);
+  return list?.find((item) => item.id === id) ?? null;
+}
 
 export default function EditTaskScreen() {
   const { allowed, checking } = useRequireExec(true, ['exec', 'leadership', 'admin']);
@@ -16,8 +32,12 @@ export default function EditTaskScreen() {
   const userId = session?.user.id;
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const [task, setTask] = useState<Task | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [task, setTask] = useState<Task | null>(() =>
+    cachedTaskFor(id, userId)
+  );
+  const [loading, setLoading] = useState(
+    () => cachedTaskFor(id, userId) === null
+  );
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -29,22 +49,31 @@ export default function EditTaskScreen() {
         return;
       }
 
+      const cached = cachedTaskFor(id, userId);
+      if (cached) {
+        setTask(cached);
+        setLoading(false);
+      } else {
+        setLoading(true);
+      }
+
       const taskId = id;
       const uid = userId;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
         const result = await fetchTaskById(taskId, uid);
         if (cancelled) {
           return;
         }
-        setTask(result.data);
+        if (!result.error || !cachedTaskFor(taskId, uid)) {
+          setTask(result.data);
+        }
         setError(result.error);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };

@@ -1,5 +1,6 @@
 import type { User as AuthUser } from '@supabase/supabase-js';
 import type { UserRole } from '../types';
+import { invalidateCache } from './cache';
 import { isCommittee, type Committee } from './committees';
 import { displayName } from './dates';
 import { supabase } from './supabase';
@@ -107,6 +108,12 @@ export async function updateUserProfile(
     .update(payload)
     .eq('id', userId);
 
+  if (!error) {
+    invalidateCache(`profile:${userId}`);
+    invalidateCache('admin:members');
+    invalidateCache('attendance:');
+    invalidateCache('event:');
+  }
   return error?.message ?? null;
 }
 
@@ -127,6 +134,8 @@ export async function setRoleTitle(
   }
 
   const saved = typeof data === 'string' ? data.trim() || null : null;
+  invalidateCache('profile:');
+  invalidateCache('admin:members');
   return { title: saved, error: null };
 }
 
@@ -165,6 +174,10 @@ export async function setUserRole(
   if (!data || data.role !== role) {
     return 'Only an exec or admin can change roles.';
   }
+  invalidateCache(`profile:${userId}`);
+  invalidateCache(`role:${userId}`);
+  invalidateCache('admin:members');
+  invalidateCache('attendance:');
   return null;
 }
 
@@ -186,6 +199,8 @@ export async function setUserCommittee(
   if (saved !== committee) {
     return 'Only an admin can change committees.';
   }
+  invalidateCache(`profile:${userId}`);
+  invalidateCache('admin:members');
   return null;
 }
 

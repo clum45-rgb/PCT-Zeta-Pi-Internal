@@ -3,6 +3,7 @@ import type {
   MemberAttendanceSummary,
   UserRole,
 } from '../types';
+import { invalidateCache } from './cache';
 import { supabase } from './supabase';
 
 function isUserRole(value: string): value is UserRole {
@@ -221,5 +222,7 @@ export async function setRsvpExcused(
   if (!data || data.excused !== excused) {
     return 'Only exec members can update excused status.';
   }
+  invalidateCache('attendance:');
+  invalidateCache('event:');
   return null;
 }

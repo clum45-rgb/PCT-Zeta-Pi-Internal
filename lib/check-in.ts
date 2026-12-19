@@ -1,4 +1,5 @@
 import type { CheckInPayload } from '../types';
+import { invalidateCache } from './cache';
 import { supabase } from './supabase';
 
 const CHECK_IN_TTL_MS = 2 * 60 * 60 * 1000;
@@ -54,6 +55,8 @@ export async function submitCheckIn(
   });
 
   if (!error) {
+    invalidateCache('attendance:');
+    invalidateCache(`event:${payload.eventId}`);
     return null;
   }
   if (error.code === '23505') {

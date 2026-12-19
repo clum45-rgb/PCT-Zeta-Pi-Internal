@@ -2,6 +2,13 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { MemberSelector } from '../members/member-selector';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from '../../lib/cache';
 import { COMMITTEES, type Committee } from '../../lib/committees';
 import { displayName, initialsFromNames } from '../../lib/dates';
 import { colors, radii, spacing, type } from '../../lib/theme';
@@ -22,14 +29,28 @@ const ROLES: Exclude<UserRole, 'admin'>[] = [
   'exec',
 ];
 
+const ADMIN_MEMBERS_KEY = 'admin:members';
+
 export function MemberSection() {
   const [open, setOpen] = useState(false);
-  const [members, setMembers] = useState<AdminMember[]>([]);
+  const [members, setMembers] = useState<AdminMember[]>(
+    () => getCached<AdminMember[]>(ADMIN_MEMBERS_KEY) ?? []
+  );
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [openRoleId, setOpenRoleId] = useState<string | null>(null);
   const [openCommitteeId, setOpenCommitteeId] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return subscribeCache(ADMIN_MEMBERS_KEY, () => {
+      const next = getCached<AdminMember[]>(ADMIN_MEMBERS_KEY);
+      if (next) {
+        setMembers(next);
+        setLoading(false);
+      }
+    });
+  }, []);
 
   useEffect(() => {
     if (!open) {
@@ -39,17 +60,35 @@ export function MemberSection() {
     let cancelled = false;
 
     async function load() {
-      setLoading(true);
-      const result = await fetchAdminMembers();
+      const cached = getCached<AdminMember[]>(ADMIN_MEMBERS_KEY);
+      if (cached) {
+        setMembers(cached);
+        setLoading(false);
+        if (isCacheFresh(ADMIN_MEMBERS_KEY)) {
+          return;
+        }
+      } else {
+        setLoading(true);
+      }
+
+      const result = await dedupeFetch(ADMIN_MEMBERS_KEY, async () => {
+        const fetched = await fetchAdminMembers();
+        if (!fetched.error) {
+          setCached(ADMIN_MEMBERS_KEY, fetched.data);
+        }
+        return fetched;
+      });
       if (cancelled) {
         return;
       }
-      setMembers(result.data);
+      if (!result.error || !getCached<AdminMember[]>(ADMIN_MEMBERS_KEY)) {
+        setMembers(result.data);
+      }
       setError(result.error);
       setLoading(false);
     }
 
-    load();
+    void load();
     return () => {
       cancelled = true;
     };

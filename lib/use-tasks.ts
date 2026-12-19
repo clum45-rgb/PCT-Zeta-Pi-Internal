@@ -1,46 +1,96 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect } from 'expo-router';
 import type { TaskCompletion, TaskItem } from '../types';
+import {
+  dedupeFetch,
+  getCached,
+  isCacheFresh,
+  setCached,
+  subscribeCache,
+} from './cache';
 import { completeTask, fetchTasks, uncompleteTask } from './tasks';
 
+function tasksKey(userId: string) {
+  return `tasks:${userId}`;
+}
+
 export function useTasks(userId: string | undefined) {
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
+  const key = userId ? tasksKey(userId) : null;
+  const [tasks, setTasks] = useState<TaskItem[]>(
+    () => (key ? getCached<TaskItem[]>(key) : undefined) ?? []
+  );
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(
+    () => !!key && getCached<TaskItem[]>(key) === undefined
+  );
+
+  useEffect(() => {
+    if (!key) {
+      return;
+    }
+    return subscribeCache(key, () => {
+      const next = getCached<TaskItem[]>(key);
+      if (next) {
+        setTasks(next);
+        setLoading(false);
+      }
+    });
+  }, [key]);
 
   useFocusEffect(
     useCallback(() => {
-      if (!userId) {
+      if (!userId || !key) {
         setTasks([]);
         setError(null);
         setLoading(false);
         return;
       }
 
+      const cached = getCached<TaskItem[]>(key);
+      if (cached) {
+        setTasks(cached);
+        setLoading(false);
+        if (isCacheFresh(key)) {
+          return;
+        }
+      } else {
+        setLoading(true);
+      }
+
       const id = userId;
+      const cacheKey = key;
       let cancelled = false;
 
       async function load() {
-        setLoading(true);
-        const result = await fetchTasks(id);
+        const result = await dedupeFetch(cacheKey, async () => {
+          const fetched = await fetchTasks(id);
+          if (!fetched.error) {
+            setCached(cacheKey, fetched.data);
+          }
+          return fetched;
+        });
+
         if (cancelled) {
           return;
         }
-        setTasks(result.data);
+
+        if (!result.error || !getCached<TaskItem[]>(cacheKey)) {
+          setTasks(result.data);
+        }
         setError(result.error);
         setLoading(false);
       }
 
-      load();
+      void load();
       return () => {
         cancelled = true;
       };
-    }, [userId])
+    }, [key, userId])
   );
 
   const toggleComplete = useCallback(
     async (task: TaskItem) => {
-      if (!userId) {
+      if (!userId || !key) {
         return;
       }
 
@@ -54,46 +104,38 @@ export function useTasks(userId: string | undefined) {
             completed_at: new Date().toISOString(),
           };
 
-      setTasks((current) =>
-        current.map((item) =>
-          item.id === task.id ? { ...item, completion: optimistic } : item
-        )
-      );
+      const applyCompletion = (completion: TaskCompletion | null) => {
+        const base = getCached<TaskItem[]>(key) ?? tasks;
+        const next = base.map((item) =>
+          item.id === task.id ? { ...item, completion } : item
+        );
+        setCached(key, next);
+      };
+
+      applyCompletion(optimistic);
       setError(null);
 
       if (previous) {
         const result = await uncompleteTask(task.id, userId);
         if (result.error) {
-          setTasks((current) =>
-            current.map((item) =>
-              item.id === task.id ? { ...item, completion: previous } : item
-            )
-          );
+          applyCompletion(previous);
           setError(result.error);
+          return;
         }
+        applyCompletion(null);
         return;
       }
 
       const result = await completeTask(task.id, userId);
       if (result.error) {
-        setTasks((current) =>
-          current.map((item) =>
-            item.id === task.id ? { ...item, completion: null } : item
-          )
-        );
+        applyCompletion(null);
         setError(result.error);
         return;
       }
 
-      if (result.data) {
-        setTasks((current) =>
-          current.map((item) =>
-            item.id === task.id ? { ...item, completion: result.data } : item
-          )
-        );
-      }
+      applyCompletion(result.data ?? optimistic);
     },
-    [userId]
+    [key, tasks, userId]
   );
 
   const assigned = tasks.filter((task) =>
