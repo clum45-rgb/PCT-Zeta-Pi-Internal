@@ -7,7 +7,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { MemberSection } from '../../components/admin/member-section';
 import { BrandHeader } from '../../components/ui';
@@ -30,13 +30,14 @@ type Step = 'choose' | 'warn' | 'confirm';
 
 export default function AdminScreen() {
   const { isAdmin, loading } = useProfile();
+  const focused = useIsFocused();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !isAdmin) {
+    if (focused && !loading && !isAdmin) {
       router.replace('/');
     }
-  }, [isAdmin, loading, router]);
+  }, [focused, isAdmin, loading, router]);
 
   if (loading || !isAdmin) {
     return null;

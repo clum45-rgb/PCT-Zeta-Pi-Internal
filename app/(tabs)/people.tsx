@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect, useRouter } from 'expo-router';
+import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { Avatar, BrandHeader } from '../../components/ui';
 import {
@@ -28,6 +28,7 @@ const ROLE_SECTIONS: { role: Exclude<UserRole, 'admin'>; label: string }[] = [
 
 export default function PeopleScreen() {
   const { isExec, loading: profileLoading } = useProfile();
+  const focused = useIsFocused();
   const router = useRouter();
   const [members, setMembers] = useState<AdminMember[]>(
     () => getCached<AdminMember[]>(MEMBERS_CACHE_KEY) ?? []
@@ -38,10 +39,10 @@ export default function PeopleScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!profileLoading && isExec) {
+    if (focused && !profileLoading && isExec) {
       router.replace('/overview');
     }
-  }, [isExec, profileLoading, router]);
+  }, [focused, isExec, profileLoading, router]);
 
   useEffect(() => {
     return subscribeCache(MEMBERS_CACHE_KEY, () => {

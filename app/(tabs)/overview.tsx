@@ -1,5 +1,5 @@
 import { FlatList, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import Feather from '@expo/vector-icons/Feather';
 import {
@@ -13,15 +13,21 @@ import { useRequireExec } from '../../lib/use-require-exec';
 import { colors, radii, spacing, type } from '../../lib/theme';
 
 export default function OverviewScreen() {
-  const { allowed, checking } = useRequireExec(true);
-  const { label: quarterLabel } = useChapterQuarter();
-  const { members, query, setQuery, filter, setFilter, loading, error } =
-    useAttendanceOverview();
-  const router = useRouter();
+  const focused = useIsFocused();
+  const { allowed, checking } = useRequireExec(focused);
 
   if (checking || !allowed) {
     return null;
   }
+
+  return <OverviewContent />;
+}
+
+function OverviewContent() {
+  const { label: quarterLabel } = useChapterQuarter();
+  const { members, query, setQuery, filter, setFilter, loading, error } =
+    useAttendanceOverview();
+  const router = useRouter();
 
   return (
     <View style={styles.screen}>

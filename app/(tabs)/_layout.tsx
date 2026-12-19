@@ -142,6 +142,7 @@ export default function TabsLayout() {
           const hoverLabel = TAB_LABELS[route.name];
           return {
             headerShown: false,
+            lazy: false,
             sceneStyle: {
               backgroundColor: colors.surfacePage,
               paddingBottom: mobile ? TAB_BAR_HEIGHT + TAB_BAR_BOTTOM_GAP : 0,
