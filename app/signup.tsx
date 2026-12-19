@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { PasswordField } from '../components/ui/password-field';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { colors, radii, type } from '../lib/theme';
@@ -17,6 +18,7 @@ export default function SignupScreen() {
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [accessKey, setAccessKey] = useState('');
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -31,6 +33,11 @@ export default function SignupScreen() {
 
     if (password.length < 6) {
       setStatus('Password must be at least 6 characters.');
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setStatus('Passwords do not match.');
       return;
     }
 
@@ -85,14 +92,17 @@ export default function SignupScreen() {
         style={styles.input}
         value={email}
       />
-      <TextInput
-        autoCapitalize="none"
+      <PasswordField
+        autoComplete="new-password"
         onChangeText={setPassword}
         placeholder="Password"
-        placeholderTextColor={colors.textMuted}
-        secureTextEntry
-        style={styles.input}
         value={password}
+      />
+      <PasswordField
+        autoComplete="new-password"
+        onChangeText={setConfirmPassword}
+        placeholder="Confirm password"
+        value={confirmPassword}
       />
       <TextInput
         autoCapitalize="none"

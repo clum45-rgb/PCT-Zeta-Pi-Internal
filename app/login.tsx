@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useRouter } from 'expo-router';
+import { PasswordField } from '../components/ui/password-field';
 import { ALLOWED_EMAIL_DOMAIN, isAllowedEmail } from '../lib/auth';
 import { supabase } from '../lib/supabase';
 import { colors, radii, type } from '../lib/theme';
@@ -80,13 +81,10 @@ export default function LoginScreen() {
         style={styles.input}
         value={email}
       />
-      <TextInput
-        autoCapitalize="none"
+      <PasswordField
+        autoComplete="current-password"
         onChangeText={setPassword}
         placeholder="Password"
-        placeholderTextColor={colors.textMuted}
-        secureTextEntry
-        style={styles.input}
         value={password}
       />
       {status ? <Text style={styles.status}>{status}</Text> : null}
