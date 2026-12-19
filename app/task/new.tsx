@@ -38,7 +38,7 @@ export default function NewTaskScreen() {
       return;
     }
 
-    router.replace('/tasks');
+    router.replace({ pathname: '/events', params: { tab: 'tasks' } });
   }
 
   return (
@@ -47,7 +47,9 @@ export default function NewTaskScreen() {
       <TaskForm
         actionLabel="Create"
         error={error}
-        onCancel={() => goBack('/tasks')}
+        onCancel={() =>
+          goBack({ pathname: '/events', params: { tab: 'tasks' } })
+        }
         onSubmit={handleSubmit}
         saving={saving}
         title="New task"

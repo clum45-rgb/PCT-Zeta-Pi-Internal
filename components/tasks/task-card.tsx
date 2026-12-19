@@ -20,7 +20,7 @@ export function TaskCard({
 }: TaskCardProps) {
   const done = !!task.completion;
   const due = formatDueDate(task.due_date);
-  const urgent = due.label === 'Overdue' || due.label === 'Due tomorrow';
+  const urgent = due.label === 'Overdue' || due.label === 'Due today';
 
   return (
     <View style={[styles.card, done ? styles.cardDone : null]}>
@@ -44,7 +44,7 @@ export function TaskCard({
         <Text numberOfLines={1} style={styles.audience}>
           {formatAssigneeLabel(task.assignees)}
         </Text>
-        {done ? null : (
+        {!done ? (
           <View style={[styles.badge, urgent ? styles.badgeUrgent : null]}>
             <Text
               style={[
@@ -55,7 +55,7 @@ export function TaskCard({
               {due.label}
             </Text>
           </View>
-        )}
+        ) : null}
       </Pressable>
       {showComplete ? (
         <Pressable

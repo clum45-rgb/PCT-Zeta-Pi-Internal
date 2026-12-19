@@ -69,24 +69,24 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="events"
         options={{
-          title: 'Events',
+          title: 'Agenda',
           tabBarIcon: ({ color, size }) => (
             <Feather
               color={color}
-              name="calendar"
+              name="list"
               size={size}
             />
           ),
         }}
       />
       <Tabs.Screen
-        name="tasks"
+        name="calendar"
         options={{
-          title: 'Tasks',
+          title: 'Calendar',
           tabBarIcon: ({ color, size }) => (
             <Feather
               color={color}
-              name="check-square"
+              name="calendar"
               size={size}
             />
           ),

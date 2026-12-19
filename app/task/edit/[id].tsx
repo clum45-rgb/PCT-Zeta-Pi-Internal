@@ -102,7 +102,7 @@ export default function EditTaskScreen() {
       return;
     }
 
-    router.replace('/tasks');
+    router.replace({ pathname: '/events', params: { tab: 'tasks' } });
   }
 
   return (
@@ -111,7 +111,9 @@ export default function EditTaskScreen() {
       <TaskForm
         actionLabel="Save"
         error={error}
-        onCancel={() => goBack('/tasks')}
+        onCancel={() =>
+          goBack({ pathname: '/events', params: { tab: 'tasks' } })
+        }
         onSubmit={handleSubmit}
         saving={saving}
         task={task}

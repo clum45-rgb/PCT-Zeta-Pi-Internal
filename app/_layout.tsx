@@ -7,7 +7,11 @@ import { AuthProvider, useAuth } from '../lib/auth-context';
 import { goBack } from '../lib/go-back';
 import { colors } from '../lib/theme';
 import { PhoneSafeArea } from '../lib/phone-safe-area';
-import { CONTENT_MAX_WIDTH, useViewport } from '../lib/viewport';
+import {
+  CONTENT_MAX_WIDTH,
+  FrameWidthProvider,
+  useViewport,
+} from '../lib/viewport';
 import {
   isEventCreateSegment,
   isOverviewSegment,
@@ -124,11 +128,13 @@ function RootStack() {
 }
 
 function AppFrame({ children }: { children: ReactNode }) {
-  const { wide } = useViewport();
+  const { wide, maxWidth } = useViewport();
 
   return (
     <View style={styles.frame}>
-      <View style={[styles.column, wide ? styles.columnWide : null]}>
+      <View
+        style={[styles.column, wide ? [styles.columnWide, { maxWidth }] : null]}
+      >
         {children}
       </View>
     </View>
@@ -142,11 +148,13 @@ export default function RootLayout() {
 
   return (
     <PhoneSafeArea>
-      <AuthProvider>
-        <AppFrame>
-          <RootStack />
-        </AppFrame>
-      </AuthProvider>
+      <FrameWidthProvider>
+        <AuthProvider>
+          <AppFrame>
+            <RootStack />
+          </AppFrame>
+        </AuthProvider>
+      </FrameWidthProvider>
     </PhoneSafeArea>
   );
 }

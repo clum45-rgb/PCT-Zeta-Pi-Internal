@@ -61,7 +61,9 @@ export default function TaskDetailsScreen() {
       >
         <TaskDetailsHeader
           canManage={canManageTasks}
-          onBack={() => goBack('/tasks')}
+          onBack={() =>
+            goBack({ pathname: '/events', params: { tab: 'tasks' } })
+          }
           onDelete={() => {
             setDeleteError(null);
             setConfirmDelete(true);
@@ -117,7 +119,7 @@ export default function TaskDetailsScreen() {
             return;
           }
           setConfirmDelete(false);
-          router.replace('/tasks');
+          router.replace({ pathname: '/events', params: { tab: 'tasks' } });
         }}
         title={task.title}
         visible={confirmDelete}
