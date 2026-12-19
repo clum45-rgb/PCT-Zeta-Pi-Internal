@@ -204,6 +204,25 @@ export async function setUserCommittee(
   return null;
 }
 
+export async function deleteUser(userId: string): Promise<string | null> {
+  const { error } = await supabase.rpc('delete_member', {
+    target_id: userId,
+  });
+
+  if (error) {
+    return error.message;
+  }
+
+  invalidateCache('admin:members');
+  invalidateCache(`profile:${userId}`);
+  invalidateCache(`role:${userId}`);
+  invalidateCache('attendance:');
+  invalidateCache('event:');
+  invalidateCache('tasks:');
+  invalidateCache('task:');
+  return null;
+}
+
 export async function fetchAdminMembers(): Promise<{
   data: AdminMember[];
   error: string | null;

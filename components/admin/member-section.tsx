@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Feather from '@expo/vector-icons/Feather';
 import { MemberSelector } from '../members/member-selector';
+import { useAuth } from '../../lib/auth-context';
 import {
   dedupeFetch,
   getCached,
@@ -14,6 +15,7 @@ import { displayName, initialsFromNames } from '../../lib/dates';
 import { colors, radii, spacing, type } from '../../lib/theme';
 import { formatRole } from '../../lib/use-profile';
 import {
+  deleteUser,
   fetchAdminMembers,
   setUserCommittee,
   setUserRole,
@@ -21,6 +23,10 @@ import {
 } from '../../lib/users';
 import type { UserRole } from '../../types';
 import { Avatar } from '../ui/avatar';
+import {
+  MemberDeleteModal,
+  type DeleteMemberStep,
+} from './member-delete-modal';
 
 const ROLES: Exclude<UserRole, 'admin'>[] = [
   'pledge',
@@ -32,6 +38,7 @@ const ROLES: Exclude<UserRole, 'admin'>[] = [
 const ADMIN_MEMBERS_KEY = 'admin:members';
 
 export function MemberSection() {
+  const { session } = useAuth();
   const [open, setOpen] = useState(false);
   const [members, setMembers] = useState<AdminMember[]>(
     () => getCached<AdminMember[]>(ADMIN_MEMBERS_KEY) ?? []
@@ -41,6 +48,9 @@ export function MemberSection() {
   const [openRoleId, setOpenRoleId] = useState<string | null>(null);
   const [openCommitteeId, setOpenCommitteeId] = useState<string | null>(null);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<AdminMember | null>(null);
+  const [deleteStep, setDeleteStep] = useState<DeleteMemberStep>('warn');
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     return subscribeCache(ADMIN_MEMBERS_KEY, () => {
@@ -167,6 +177,40 @@ export function MemberSection() {
     }
   }
 
+  function startDelete(member: AdminMember) {
+    if (savingId || deleting) {
+      return;
+    }
+    setOpenRoleId(null);
+    setOpenCommitteeId(null);
+    setError(null);
+    setDeleteStep('warn');
+    setDeleteTarget(member);
+  }
+
+  async function confirmDelete() {
+    if (!deleteTarget || deleting) {
+      return;
+    }
+
+    const targetId = deleteTarget.id;
+    setDeleting(true);
+    setError(null);
+    const deleteError = await deleteUser(targetId);
+    setDeleting(false);
+
+    if (deleteError) {
+      setDeleteTarget(null);
+      setError(deleteError);
+      return;
+    }
+
+    const next = members.filter((row) => row.id !== targetId);
+    setCached(ADMIN_MEMBERS_KEY, next);
+    setMembers(next);
+    setDeleteTarget(null);
+  }
+
   return (
     <View style={styles.card}>
       <Pressable
@@ -187,10 +231,12 @@ export function MemberSection() {
             loading={loading}
             members={members}
             renderMember={(member) => {
-              const busy = savingId === member.id;
+              const busy = savingId === member.id || deleting;
               const roleOpen = openRoleId === member.id;
               const committeeOpen = openCommitteeId === member.id;
               const isAdmin = member.role === 'admin';
+              const fullName = displayName(member.first_name, member.last_name);
+              const canDelete = !isAdmin && member.id !== session?.user.id;
 
               return (
                 <View style={styles.row}>
@@ -205,7 +251,7 @@ export function MemberSection() {
                     />
                     <View style={styles.identityCopy}>
                       <Text numberOfLines={1} style={styles.name}>
-                        {displayName(member.first_name, member.last_name)}
+                        {fullName}
                       </Text>
                       {member.role_title ? (
                         <Text numberOfLines={1} style={styles.roleTitle}>
@@ -213,6 +259,20 @@ export function MemberSection() {
                         </Text>
                       ) : null}
                     </View>
+                    {canDelete ? (
+                      <Pressable
+                        accessibilityLabel={`Delete ${fullName}`}
+                        accessibilityRole="button"
+                        disabled={busy}
+                        onPress={() => startDelete(member)}
+                        style={({ pressed }) => [
+                          styles.deleteButton,
+                          busy || pressed ? styles.deleteButtonDim : null,
+                        ]}
+                      >
+                        <Text style={styles.deleteButtonLabel}>Delete</Text>
+                      </Pressable>
+                    ) : null}
                   </View>
                   <View style={styles.controls}>
                     <View style={styles.control}>
@@ -326,6 +386,24 @@ export function MemberSection() {
           />
         </View>
       ) : null}
+      <MemberDeleteModal
+        deleting={deleting}
+        name={
+          deleteTarget
+            ? displayName(deleteTarget.first_name, deleteTarget.last_name)
+            : ''
+        }
+        onBack={() => setDeleteStep('warn')}
+        onCancel={() => {
+          if (!deleting) {
+            setDeleteTarget(null);
+          }
+        }}
+        onConfirm={confirmDelete}
+        onContinue={() => setDeleteStep('confirm')}
+        step={deleteStep}
+        visible={deleteTarget !== null}
+      />
     </View>
   );
 }
@@ -372,7 +450,11 @@ const styles = StyleSheet.create({
     marginTop: 16,
   },
   row: {
-    gap: 8,
+    borderBottomColor: colors.borderDefault,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+    paddingBottom: 14,
+    paddingTop: 6,
   },
   identity: {
     alignItems: 'center',
@@ -391,6 +473,20 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
     ...type.meta,
     marginTop: 2,
+  },
+  deleteButton: {
+    backgroundColor: colors.destructiveBg,
+    borderRadius: radii.button,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  deleteButtonDim: {
+    opacity: 0.6,
+  },
+  deleteButtonLabel: {
+    color: colors.destructiveText,
+    fontSize: 13,
+    fontWeight: '600',
   },
   controls: {
     alignItems: 'flex-start',
