@@ -20,8 +20,12 @@
       /* These styles make the body full-height */
       html,
       body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
         height: 100%;
-        height: 100dvh;
+        overflow: hidden;
+        overscroll-behavior: none;
         background-color: #f3f4f6;
         touch-action: pan-x pan-y;
       }
@@ -31,17 +35,25 @@
       select {
         font-size: 16px !important;
       }
-      /* These styles disable body scrolling if you are using <ScrollView> */
-      body {
-        overflow: hidden;
-      }
-      /* These styles make the root element full-height */
+      /* Lock the root element to the full viewport (avoids iOS PWA 100dvh reload shifts). */
       #root {
+        position: fixed;
+        inset: 0;
         display: flex;
+        width: 100%;
         height: 100%;
-        height: 100dvh;
-        flex: 1;
+        overflow: hidden;
         background-color: #f3f4f6;
+      }
+      /* In installed iOS PWAs with black-translucent + viewport-fit=cover,
+         100% excludes safe-area-inset-top, leaving a gap at the bottom. */
+      @media (display-mode: standalone) {
+        html,
+        body,
+        #root {
+          height: 100vh;
+          height: 100lvh;
+        }
       }
     </style>
   <meta name="theme-color" content="#2E2065">
@@ -52,6 +64,6 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <!-- The root element for your Expo app. -->
     <div id="root"></div>
-  <script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/__common-b3ba8a417442538c490427a601900d18.js" defer></script><script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/entry-19ff034d2fc9db0ac4370a0466274a86.js" defer></script>
+  <script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js" defer></script><script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/__common-ca42b621699e6befc319e69b0bab17b1.js" defer></script><script src="/PCT-Zeta-Pi-Internal/_expo/static/js/web/entry-94fe814c848d978ab06298e369f1c513.js" defer></script>
 </body>
 </html>
