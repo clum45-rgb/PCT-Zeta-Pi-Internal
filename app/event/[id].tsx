@@ -93,7 +93,9 @@ export default function EventDetailsScreen() {
         <EventDetailsHeader
           canManage={canCreateEvents}
           event={event}
-          onBack={() => goBack('/events')}
+          onBack={() =>
+            goBack({ pathname: '/events', params: { tab: 'events' } })
+          }
           onDelete={() => {
             setDeleteError(null);
             setConfirmDelete(true);
@@ -179,7 +181,7 @@ export default function EventDetailsScreen() {
             return;
           }
           setConfirmDelete(false);
-          router.replace('/events');
+          router.replace({ pathname: '/events', params: { tab: 'events' } });
         }}
         title={event.title}
         visible={confirmDelete}

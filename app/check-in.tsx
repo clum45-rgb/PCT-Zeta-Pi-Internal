@@ -1,10 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import {
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -81,7 +76,9 @@ export default function QrCheckIn() {
         <Pressable
           accessibilityLabel="Go back"
           hitSlop={8}
-          onPress={() => goBack('/events')}
+          onPress={() =>
+            goBack({ pathname: '/events', params: { tab: 'events' } })
+          }
           style={styles.titleSide}
         >
           <Feather color={colors.textOnPurple} name="chevron-left" size={22} />

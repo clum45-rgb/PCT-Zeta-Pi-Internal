@@ -51,7 +51,9 @@ export default function NewEventScreen() {
       <EventForm
         actionLabel="Create"
         error={error}
-        onCancel={() => goBack('/events')}
+        onCancel={() =>
+          goBack({ pathname: '/events', params: { tab: 'events' } })
+        }
         onSubmit={handleSubmit}
         saving={saving}
         title="New event"

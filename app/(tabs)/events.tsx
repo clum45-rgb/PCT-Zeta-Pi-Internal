@@ -148,7 +148,7 @@ export default function EventsScreen() {
     toggleComplete,
   } = useTasks(session?.user.id);
   const { tab } = useLocalSearchParams<{ tab?: string }>();
-  const activeTab: 'events' | 'tasks' = tab === 'tasks' ? 'tasks' : 'events';
+  const activeTab: 'events' | 'tasks' = tab === 'events' ? 'events' : 'tasks';
   const [completedOpen, setCompletedOpen] = useState(false);
   const [outgoingOpen, setOutgoingOpen] = useState(false);
   const router = useRouter();

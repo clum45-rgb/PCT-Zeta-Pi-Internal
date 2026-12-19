@@ -64,3 +64,22 @@ export async function issuePledgeDiscipline(
     error: error?.message ?? null,
   };
 }
+
+export async function removePledgeDiscipline(
+  recordId: string
+): Promise<string | null> {
+  const { data, error } = await supabase
+    .from('pledge_discipline')
+    .delete()
+    .eq('id', recordId)
+    .select('id')
+    .maybeSingle();
+
+  if (error) {
+    return error.message;
+  }
+  if (!data) {
+    return 'Only a Pledge Ed can remove this record.';
+  }
+  return null;
+}

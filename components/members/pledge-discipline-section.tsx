@@ -6,6 +6,7 @@ import {
   fetchPledgeDiscipline,
   issuePledgeDiscipline,
   MAX_DISCIPLINE_REASON_LENGTH,
+  removePledgeDiscipline,
   type DisciplineKind,
   type DisciplineRecord,
 } from '../../lib/pledge-discipline';
@@ -31,6 +32,7 @@ export function PledgeDisciplineSection({
   const [kind, setKind] = useState<DisciplineKind | null>(null);
   const [reason, setReason] = useState('');
   const [saving, setSaving] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
   const savingRef = useRef(false);
   const revision = useRef(0);
 
@@ -82,6 +84,27 @@ export function PledgeDisciplineSection({
     setReason('');
   }
 
+  async function remove(record: DisciplineRecord) {
+    if (!canIssue || savingRef.current) {
+      return;
+    }
+
+    savingRef.current = true;
+    setRemovingId(record.id);
+    setIssueError(null);
+    const error = await removePledgeDiscipline(record.id);
+    savingRef.current = false;
+    setRemovingId(null);
+
+    if (error) {
+      setIssueError(error);
+      return;
+    }
+
+    revision.current += 1;
+    setRecords((previous) => previous.filter((row) => row.id !== record.id));
+  }
+
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.heading}>
@@ -94,7 +117,7 @@ export function PledgeDisciplineSection({
               <Pressable
                 accessibilityRole="button"
                 accessibilityState={{ selected: kind === option }}
-                disabled={saving}
+                disabled={saving || removingId !== null}
                 key={option}
                 onPress={() => setKind(option)}
                 style={[styles.option, kind === option && styles.selected]}
@@ -107,7 +130,7 @@ export function PledgeDisciplineSection({
             <>
               <TextInput
                 accessibilityLabel="Reason (optional)"
-                editable={!saving}
+                editable={!saving && removingId === null}
                 maxLength={MAX_DISCIPLINE_REASON_LENGTH}
                 multiline
                 onChangeText={setReason}
@@ -118,9 +141,12 @@ export function PledgeDisciplineSection({
               />
               <Pressable
                 accessibilityRole="button"
-                disabled={saving}
+                disabled={saving || removingId !== null}
                 onPress={submit}
-                style={[styles.submit, saving && styles.disabled]}
+                style={[
+                  styles.submit,
+                  (saving || removingId !== null) && styles.disabled,
+                ]}
               >
                 <Text style={styles.submitText}>
                   {saving ? 'Saving…' : `Issue ${kind}`}
@@ -148,9 +174,27 @@ export function PledgeDisciplineSection({
             >
               {LABELS[record.kind]}
             </Text>
-            <Text style={styles.meta}>
-              {formatPickerDate(new Date(record.created_at))}
-            </Text>
+            <View style={styles.recordMeta}>
+              <Text style={styles.meta}>
+                {formatPickerDate(new Date(record.created_at))}
+              </Text>
+              {canIssue ? (
+                <Pressable
+                  accessibilityLabel={`Revoke ${record.kind}`}
+                  accessibilityRole="button"
+                  disabled={saving || removingId !== null}
+                  onPress={() => remove(record)}
+                  style={[
+                    styles.remove,
+                    (saving || removingId !== null) && styles.disabled,
+                  ]}
+                >
+                  <Text style={styles.removeLabel}>
+                    {removingId === record.id ? 'Revoking…' : 'Revoke'}
+                  </Text>
+                </Pressable>
+              ) : null}
+            </View>
           </View>
           {record.reason ? (
             <Text style={styles.reason}>{record.reason}</Text>
@@ -230,6 +274,22 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
     justifyContent: 'space-between',
+  },
+  recordMeta: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    gap: 8,
+  },
+  remove: {
+    backgroundColor: colors.destructiveBg,
+    borderRadius: radii.button,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  removeLabel: {
+    color: colors.destructiveText,
+    fontSize: 13,
+    fontWeight: '600',
   },
   recordKind: {
     ...type.body,

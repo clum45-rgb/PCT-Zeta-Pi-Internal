@@ -140,7 +140,9 @@ export default function EditEventScreen() {
         actionLabel="Save"
         error={error}
         event={event}
-        onCancel={() => goBack('/events')}
+        onCancel={() =>
+          goBack({ pathname: '/events', params: { tab: 'events' } })
+        }
         onSubmit={handleSubmit}
         saving={saving}
         title="Edit event"
